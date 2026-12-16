@@ -58,15 +58,15 @@
     const isSalon = scene==='intent';
     const salon = () => t('江北发艺','North Salon');
     const salonQuestion = () => t('回家路上有家江北发艺，评分4.7，多开3分钟。要顺路去吗？','North Salon is rated 4.7 and adds 3 minutes on the way home. Stop there?');
-    let variant = isTasks && after ? 1 : 0;
-    let soc = isFood ? options.soc || 15 : 73;
+    const adjustableBattery = isFood && options.standalone;
+    let soc = adjustableBattery ? options.soc || 15 : isFood ? 15 : 73;
     let state, sound = false, timer, running = false, ignored = false;
     let entrance, paused=false, visible=true, pending;
     const foodIndex = () => after && soc<=20 ? 1 : 0;
     const query = () => isTasks ? t('车里很闷，放点轻音乐，导航去解放碑','It’s stuffy. Play soft music and take me to Jiefangbei')
       : isFood ? t('我想吃火锅','I’d like hotpot')
       : isRoutine ? ''
-      : variant ? t('找家理发店','Find a salon') : t('头发长了','My hair’s getting long');
+      : t('头发长了','My hair’s getting long');
     function places() {
       if (isRoutine) return [t('江北小学','School'),t('滨江生鲜','Market'),t('家','Home')];
       if (isTasks) return ['',t('解放碑','Jiefangbei')];
@@ -92,7 +92,8 @@
       </div>
       <div class="demo-controls">
         <button data-op="play"></button>
-        ${isRoutine ? '' : '<div class="mode-pair"></div>'}
+        ${isTasks ? '<div class="mode-pair task-sequence"></div>' : ''}
+        ${adjustableBattery ? '<div class="mode-pair"></div>' : ''}
         <button data-op="sound"></button>
         ${compact ? '<button data-op="expand"></button>' : ''}
       </div>
@@ -100,14 +101,8 @@
         <div class="driver-line" hidden><b>${t('驾驶者','Driver')}</b><span></span></div>
         <div class="reply-line"><b></b><span></span></div>
       </div>`;
-      const modes = isTasks ? [t('按语序','As spoken'),t('导航优先','Route first')] :
-        isFood ? ['15%','80%'] : [t('头发长了','Indirect'),t('找理发店','Direct')];
-      if (!isRoutine) get('.mode-pair').innerHTML = modes.map((label,i)=>`<button data-op="mode" data-variant="${i}">${label}</button>`).join('');
-      if (comparison && isTasks) {
-        get('.mode-pair').classList.add('task-sequence');
-        get('.mode-pair').replaceChildren();
-      }
-      if (isFood) {
+      if (adjustableBattery) {
+        get('.mode-pair').innerHTML = [15,80].map(level=>`<button data-op="charge" data-level="${level}">${level}%</button>`).join('');
         const slider=document.createElement('input');
         Object.assign(slider,{id:'soc',type:'range',min:5,max:100,step:1});
         slider.setAttribute('aria-label',t('剩余电量','Battery level'));
@@ -121,9 +116,7 @@
     function toggleStage(stage) {
       stop();
       after=stage===1;
-      if (isSalon) variant=0;
       ignored=false;
-      if (isTasks) variant=stage;
       get('.car-screen').scrollIntoView({block:'nearest',behavior:'instant'});
       play(!isSalon);
     }
@@ -158,10 +151,10 @@
       button('sound',sound?'sound':'mute',sound?t('关闭语音播报','Mute voice'):t('开启语音播报','Enable speech'));
       get('[data-op=sound]').setAttribute('aria-pressed',sound);
       button('expand','expand',t('放大演示','Expand demo'));
-      player.querySelectorAll('.mode-pair button[data-variant]').forEach((btn,i)=>{
-        btn.setAttribute('aria-pressed',isFood ? [15,80][i]===soc : i===variant);
-      });
-      if (isFood) {
+      if (adjustableBattery) {
+        player.querySelectorAll('[data-op=charge]').forEach(btn=>{
+          btn.setAttribute('aria-pressed',Number(btn.dataset.level)===soc);
+        });
         const slider=get('#soc');
         slider.value=soc;
         slider.setAttribute('aria-valuetext',soc+'%');
@@ -327,7 +320,7 @@
       let message;
       if (isTasks) {
         state={air:true,music:true,route:1};
-        message=variant ? t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')
+        message=after ? t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')
           : t('已开启通风。已播放轻音乐。开始导航到解放碑。','Ventilation on. Playing music. Starting navigation to Jiefangbei.');
       } else if (isRoutine) {
         if (!after) {
@@ -341,7 +334,7 @@
         state.view='plan';
         message=t('今天也先去接孩子，再买菜回家吗？','Would you like to pick up your child and get groceries on the way home today?');
       } else if (isSalon) {
-        if (!after && !variant) {
+        if (!after) {
           render(t('换个新发型，心情也会不一样。','A new hairstyle can be a nice change.'),{request,speak});
           return;
         }
@@ -424,14 +417,12 @@
       }
       afterReply(()=>{
         after=!after;
-        if (isTasks) variant=Number(after);
-        if (isSalon) variant=0;
         play(isRoutine,true);
       },delay);
     }
     function salonDialogue(input) {
       finish(true,input,true);
-      if (!after && !variant) return alternate(2400);
+      if (!after) return alternate(2400);
       afterReply(()=>{
         const reply=t('好啊','Yes, please');
         transcribe(reply,()=>{
@@ -446,7 +437,7 @@
       if (sound) active=api;
       running=true;tools();state={};
       const input=query();
-      const steps = variant
+      const steps = after
         ? [[{route:1},t('前方三百二十米左转。','Turn left in 320 metres.')],[{air:true,music:true},t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')]]
         : [[{air:true},t('已开启通风。','Ventilation on.')],[{music:true},t('已播放轻音乐。','Playing music.')],[{route:1},t('开始导航到解放碑。','Heading to Jiefangbei.')]];
       function act() {
@@ -506,10 +497,9 @@
       }
       if (op==='play') return running?stop():play();
       stop(true);
-      if (op==='mode') {
-        variant=Number(button.dataset.variant);
-        if (isFood) soc=[15,80][variant];
-        if(isTasks || isSalon) play(); else finish(true);
+      if (op==='charge') {
+        soc=Number(button.dataset.level);
+        finish(true);
       } else if(op==='add-stop'){
         state.count++;
         if(state.count===3) {
@@ -559,7 +549,7 @@
     }
     const api = {
       stop, charge,
-      reset(){stop();ignored=false;variant=isTasks?1:0;if(isFood)soc=15;finish()},
+      reset(){stop();ignored=false;if(isFood)soc=15;finish()},
       refresh(){stop();present()},
       destroy(){stop();entrance?.disconnect();document.removeEventListener('visibilitychange',updatePlayback);comparison?.removeEventListener('click',compareClick);player.remove()}
     };
