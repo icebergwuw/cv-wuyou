@@ -45,6 +45,8 @@
 
   function create(root,scene,options={}) {
     const compact = !options.standalone;
+    const comparison = root.closest('.example')?.querySelector('.comparison');
+    let after=true;
     const player = document.createElement('div');
     player.className='voice-player';
     root.append(player);
@@ -53,7 +55,7 @@
     let soc = isFood ? options.soc || 15 : 73;
     let state, sound = false, timer, running = false, skipped = false;
     let time='fri', place='office', ignored=false;
-    const foodIndex = () => soc<=20 ? 1 : 0;
+    const foodIndex = () => after && soc<=20 ? 1 : 0;
     const ready = () => time==='fri' && place==='office' && !ignored;
     const query = () => isTasks ? t('车里很闷，放点轻音乐，导航去解放碑','It’s stuffy. Play soft music and take me to Jiefangbei')
       : isFood ? t('我想吃火锅','I’d like hotpot')
@@ -91,6 +93,10 @@
       const modes = isTasks ? [t('按语序','As spoken'),t('导航优先','Route first')] :
         isFood ? ['15%','80%'] : [t('头发长了','Indirect'),t('找理发店','Direct')];
       if (!isRoutine) get('.mode-pair').innerHTML = modes.map((label,i)=>`<button data-op="mode" data-variant="${i}">${label}</button>`).join('');
+      if (comparison && isTasks) {
+        get('.mode-pair').classList.add('task-sequence');
+        get('.mode-pair').replaceChildren();
+      }
       if (isFood) {
         const slider=document.createElement('input');
         Object.assign(slider,{id:'soc',type:'range',min:5,max:100,step:1});
@@ -116,7 +122,29 @@
       tools();
     }
     function get(css) {return player.querySelector(css)}
+    function toggleStage(stage) {
+      stop();
+      after=stage===1;
+      ignored=skipped=false;
+      if (isTasks) {
+        variant=stage;
+        play(true);
+      } else finish(true);
+    }
+    function compareClick(event) {
+      const choice=event.target.closest('button[data-stage]');
+      if (choice) toggleStage(Number(choice.dataset.stage));
+    }
+    comparison?.addEventListener('click',compareClick);
     function tools() {
+      if (comparison) {
+        const modal=player.closest('dialog');
+        for (const group of [comparison,modal]) {
+          group?.querySelectorAll('[data-stage]').forEach(el=>{
+            el.setAttribute('aria-pressed',Number(el.dataset.stage)===Number(after));
+          });
+        }
+      }
       const button = (op,image,label,visible=false) => {
         const el=get('[data-op='+op+']');
         if (!el) return;
@@ -141,6 +169,7 @@
         get('#time').value=time;
         get('#place').value=place;
         if (ignored && compact) button('play','undo',t('重置','Reset'),true);
+        if (!after && !running) button('play','undo',t('重新规划','Restart'),true);
       }
     }
 
@@ -204,12 +233,19 @@
         return `<button class="poi" data-op="choose" data-index="${i}">
           <span class="poi-id">${j+1}</span><span class="poi-body">
             <b>${names[i]} ${!j && isFood ? '<em>'+t('推荐','Top pick')+'</em>':''}</b>
-            <small>${rating} ★ · ${distance} · ${i && isFood?icon('bolt'):''}${note}</small>
+            <small>${rating} ★ · ${distance} ${isFood&&!after?'':'· '+(i && isFood?icon('bolt'):'')+note}</small>
           </span>${icon('arrow')}</button>`;
       }).join('');
       return card(isFood?t('附近的火锅店','Nearby hotpot'):t('附近的理发店','Nearby salons'),rows);
     }
     function sheet() {
+      if (state.view==='manual') {
+        const steps=[t('添加江北小学','Add school'),t('添加滨江生鲜','Add market'),t('导航回家','Add home & go')];
+        const added=places().slice(0,state.count).join(' → ');
+        return `<div class="guidance manual-stops">
+          <b>${added||t('规划路线','Plan a route')}</b>
+          <button data-op="add-stop">＋ ${steps[state.count]}</button></div>`;
+      }
       if (state.view==='ask') return card(t('要看看附近的理发店吗？','Find a salon nearby?'),
         `<div class="sheet-actions"><button data-op="show">${t('看看附近','Show places')}</button><button data-op="dismiss">${t('不用了','No thanks')}</button></div>`);
       if (state.view==='list') return suggestions();
@@ -231,6 +267,11 @@
     }
     function render(message='',phrase=query(),phase='reply',speak=false) {
       hud();dock();drawRoute();voice(phrase,phase);
+      if (comparison && isTasks) {
+        const route=t('导航','Route'),air=t('通风','Air'),music=t('音乐','Music');
+        const actions=after?[[route,state.route!=null],[air+' + '+music,state.air]]:[[air,state.air],[music,state.music],[route,state.route!=null]];
+        get('.task-sequence').innerHTML=actions.map(([name,done])=>`<span class="${done?'done':''}">${name}</span>`).join('<i>→</i>');
+      }
       get('.car-layer').innerHTML=sheet();
       get('.car-caption span').textContent=message;
       if (speak) say(message);
@@ -248,6 +289,11 @@
         message=variant ? t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')
           : t('已开启通风。已播放轻音乐。开始导航到解放碑。','Ventilation on. Playing music. Starting navigation to Jiefangbei.');
       } else if (isRoutine) {
+        if (!after) {
+          state={view:'manual',count:0};
+          render(t('未发起导航。请逐个添加行程地点。','No route planned. Add each stop manually.'),'');
+          return;
+        }
         if (!ready()) {
           message=ignored?t('今天不再提醒。','Muted for today.'):place!=='office'?t('未在公司，不触发下班提醒。','Away from the office. No trip suggested.'):t('当前不是周五下班时段。','Outside the Friday commute.');
           render(message,'');return;
@@ -255,11 +301,16 @@
         state.view='plan';
         message=skipped?t('接到孩子后直接回家。','Go straight home after pickup.'):t('过去三个周五，你都从公司出发，接孩子、买菜再回家。今天也这样走吗？','For the last three Fridays you picked up your child and bought groceries on the way home. Same plan today?');
       } else if (!isFood && !variant) {
+        if (!after) {
+          render(t('换个新发型，心情也会不一样。','A new hairstyle can be a nice change.'),query(),'reply',speak);
+          return;
+        }
         state.view='ask';
         message=t('要看看附近的理发店吗？','Would you like to see nearby salons?');
       } else {
         state.view='list';
-        message=isFood ? foodIndex() ? t('电量偏低，推荐江畔火锅。多开四百米，吃饭时可以充电。','Battery low. River Hotpot is 400 metres further, with charging while you eat.')
+        message=isFood && !after ? t('推荐山城老火锅，距离三点二公里，评分四点九。','Hill Hotpot is 3.2 kilometres away with a rating of 4.9.')
+          :isFood ? foodIndex() ? t('电量偏低，推荐江畔火锅。多开四百米，吃饭时可以充电。','Battery low. River Hotpot is 400 metres further, with charging while you eat.')
           :t('推荐山城老火锅，近四百米，评分也更高。','Hill Hotpot is 400 metres closer and rated higher.')
           :t('找到两家理发店，想去哪一家？','I found two salons. Which one would you like?');
       }
@@ -272,7 +323,7 @@
         running=false;state={};render(t('演示已停止','Playback stopped'),'');tools();
       }
     }
-    function play() {
+    function play(skipInput=false) {
       if (active) active.stop();
       active=api;running=true;tools();state={};
       const input=query();
@@ -288,6 +339,7 @@
         if (steps.length) next(act,sound ? 2600 : 1250);
         else next(()=>finish(false),1800);
       }
+      if (skipInput) {act();return}
       if (isRoutine) {
         render(t('检查时间、位置与历史行程…','Checking time, location and recent trips…'),'');
         next(act,850);return;
@@ -322,6 +374,7 @@
         else if (active===api) synth?.cancel();
         tools();return;
       }
+      if (op==='play' && isRoutine && !after) return finish();
       if (op==='play' && compact && ignored) return api.reset();
       if (op==='play') return running?stop():play();
       stop();
@@ -329,6 +382,14 @@
         variant=Number(button.dataset.variant);
         if (isFood) soc=[15,80][variant];
         if(isTasks) play(); else finish(true);
+      } else if(op==='add-stop'){
+        state.count++;
+        if(state.count===3) {
+          state={view:'nav',route:0};
+          render(t('已规划途经江北小学、滨江生鲜的回家路线。','Heading home via school and the market.'),'','reply',true);
+        } else {
+          render(t('已添加','Added ')+places()[state.count-1]+t('，请继续添加地点。','. Choose the next stop.'),'');
+        }
       } else if(op==='show'){
         state.view='list';
         render(t('找到了两家附近的理发店。','I found two salons nearby.'),t('看看附近','Show nearby'),'reply',true);
@@ -353,10 +414,17 @@
       dialog.setAttribute('aria-label',title);
       dialog.innerHTML=`<div class="modal-top"><b></b><button autofocus aria-label="${t('关闭','Close')}">${icon('close')}</button></div>`;
       dialog.querySelector('b').textContent=title;
+      if (comparison) {
+        const tabs=document.createElement('div');
+        tabs.className='compare-tabs';
+        tabs.innerHTML=`<button data-stage="0" aria-pressed="${!after}">Before</button><button data-stage="1" aria-pressed="${after}">After</button>`;
+        tabs.onclick=compareClick;
+        dialog.querySelector('b').after(tabs);
+      }
       root.style.minHeight=root.offsetHeight+'px';
       document.body.append(dialog);
       dialog.append(player);
-      dialog.querySelector('.modal-top button').onclick=()=>dialog.close();
+      dialog.querySelector('.modal-top>button').onclick=()=>dialog.close();
       dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
       dialog.onclose=()=>{
         root.append(player);root.style.minHeight='';
@@ -369,7 +437,7 @@
       setContext(day,where){stop();time=day;place=where;skipped=false;finish()},
       reset(){stop();ignored=skipped=false;time='fri';place='office';variant=isTasks?1:0;if(isFood)soc=15;finish()},
       refresh(){stop();shell();finish()},
-      destroy(){stop();player.remove()}
+      destroy(){stop();comparison?.removeEventListener('click',compareClick);player.remove()}
     };
     shell();finish();
     return api;

@@ -8,7 +8,37 @@
 #demo,#routine {scroll-margin-top:20px}
 #demo .example,#routine .example {padding-top:0}
 #demo p,#routine p {margin-top:11px}
+.proposal-heading {display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px}
+.proposal-status {font-size:12px;line-height:1.5;color:var(--muted);white-space:nowrap}
+@media(min-width:1024px) {
+  .proposal-heading {margin-right:-14px}
+}
 .try {min-width:0}
+.compare-note {margin:13px 0 0;color:var(--muted);font-size:13px}
+.comparison {display:grid;margin-top:15px;gap:4px}
+.comparison button {display:grid;text-align:left;gap:3px;border-left:2px solid var(--line);padding:7px 12px;color:var(--text);transition:background .16s}
+.comparison button:hover {background:#1d33480a}
+.comparison button[aria-pressed=true] {border-color:#1857d2;background:linear-gradient(90deg,#1857d210,#1857d203)}
+.comparison-label {color:var(--muted);font:600 12px/1.35 var(--sans);text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:7px}
+.comparison-label:after {content:"";width:0;height:0;border-left:6px solid;border-block:4px solid transparent}
+.comparison [aria-pressed=true] .comparison-label {color:#1857d2}
+.comparison-copy {font-size:15px;line-height:1.5;text-wrap:pretty}
+.compare-tabs {display:flex;gap:2px;padding:2px;background:#25374d0d;margin-left:auto;margin-right:12px;border-radius:8px}
+.modal-top .compare-tabs button {padding:3px 12px;font-size:14px;min-height:30px}
+.compare-tabs button[aria-pressed=true] {background:white;color:#1857d2;box-shadow:0 1px 4px #1825361a}
+.mode-pair.task-sequence {gap:.45em;background:transparent;font-size:.97em;color:#626a74}
+.task-sequence i {font-style:normal;color:#727b88}
+.task-sequence .done {color:var(--active);font-weight:550}
+.voice-player .manual-stops {min-width:31%;padding:2cqw}
+.manual-stops button {padding:1.2cqw 1.6cqw;background:#e2f4ff;color:#173d62;font-weight:550}
+.manual-stops b {margin-top:0}
+@media(max-width:620px) {
+  .compare-tabs {margin-right:2px}
+  .modal-top .compare-tabs button {font-size:12px;min-height:28px;padding:3px 7px}
+  .cockpit-modal .modal-top b {font-size:13px;line-height:1.25;max-width:52%}
+  .comparison button {padding:6px 10px}
+  .comparison-copy {font-size:14px}
+}
 .try #soc {display:none}
 .cockpit-modal #soc {width:min(21cqw,230px);margin:0 6px;accent-color:var(--active)}
 .voice-player #context,.voice-player #context label {display:flex;align-items:center;gap:5px}
@@ -34,10 +64,11 @@
 }
 @media(max-width:550px) {
   #projects .row {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
-  #projects h3 {flex-basis:100%}
+  #projects .row h3 {flex-basis:100%}
   #projects .date {margin-left:auto}
 }
 @media print {
   .try,dialog {display:none!important}
   .example {display:block;padding:7px 0}
+  .compare-note,.comparison-label:after {display:none}
 }

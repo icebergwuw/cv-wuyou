@@ -278,12 +278,25 @@ footer a:first-child { font:normal 17px var(--tube) }
         <div class="date"><span data-zh>2026.06 – 2026.11</span><span data-en lang="en-GB">Jun 2026 – Nov 2026</span></div>
       </div>
       <p class="project-summary"><span data-zh>参与深蓝 S07、L07 的地图语音交互设计，依据车企需求细化导航、车控与媒体的执行顺序，结合实车反馈与语义测试分析地点搜索意图。</span><span data-en lang="en-GB">Contributed to voice navigation on the DEEPAL S07 and L07. Translated client requirements into rules for coordinating navigation, climate control and media, and analysed destination searches using language tests and in-car feedback.</span></p>
+      <div class="compare-note"><span data-zh>交互演示 · 选择 Before 或 After，对比同一场景下的处理方式。</span><span data-en lang="en-GB">Interactive demos · Select Before or After to compare responses to the same situation.</span></div>
       <div class="example">
-        <div><h4 id="case-0"><span data-zh>多任务编排与导航优先级</span><span data-en lang="en-GB">Task sequencing and navigation priority</span></h4><p><span data-zh>驾驶者需要及时查看路线，逐项播报车控和媒体操作会延迟导航提示。为此，将路线显示与首次导航播报设为优先任务，通风和音乐在后台执行，完成后合并播报结果。</span><span data-en lang="en-GB">Specified that route guidance should appear before confirmations for other requests. Climate control and music run in the background, followed by a single spoken update.</span></p></div>
+        <div><h4 id="case-0"><span data-zh>多任务编排与导航优先级</span><span data-en lang="en-GB">Task sequencing and navigation priority</span></h4><p><span data-zh>“车里很闷，放点轻音乐，导航去解放碑。”为让驾驶者尽早看到路线，调整三项任务的执行顺序。</span><span data-en lang="en-GB">Prioritised information drivers need immediately when one request spans navigation, climate control and music.</span></p><div class="comparison"><button type="button" data-stage="0" aria-pressed="false">
+      <span class="comparison-label" lang="en">Before</span>
+      <span class="comparison-copy"><span data-zh>按说话顺序执行，通风和音乐分别播报后，才开始导航。</span><span data-en lang="en-GB">The car confirms ventilation and music separately before starting navigation.</span></span>
+    </button><button type="button" data-stage="1" aria-pressed="true">
+      <span class="comparison-label" lang="en">After</span>
+      <span class="comparison-copy"><span data-zh>先显示路线、播报转向。通风和音乐在后台执行，完成后合并回复。</span><span data-en lang="en-GB">Show the route and announce the first turn immediately. Confirm the other tasks together.</span></span>
+    </button></div></div>
         <div class="try" data-case="priority" role="group" aria-labelledby="case-0"></div>
       </div>
 <div class="example">
-        <div><h4 id="case-1"><span data-zh>隐含出行意图识别</span><span data-en lang="en-GB">Implicit search intent</span></h4><p><span data-zh>针对用户表达理发需求却未触发地点搜索的问题，核对地图功能定义和语义测试结果，确认问题出在间接表达的识别上。建议将此类表达关联至附近的美容美发类地点搜索。</span><span data-en lang="en-GB">Compared search requirements with language test results. The system recognised explicit salon searches but missed indirect requests. Proposed extending intent recognition to trigger a local salon search for these expressions.</span></p></div>
+        <div><h4 id="case-1"><span data-zh>隐含出行意图识别</span><span data-en lang="en-GB">Implicit search intent</span></h4><p><span data-zh>对照地图功能定义与语义测试结果，发现间接表达容易被归为闲聊，建议增加意图确认环节。</span><span data-en lang="en-GB">Reviewed search rules and language test results. Proposed a clarification step when a possible trip is implied.</span></p><div class="comparison"><button type="button" data-stage="0" aria-pressed="false">
+      <span class="comparison-label" lang="en">Before</span>
+      <span class="comparison-copy"><span data-zh>“头发长了”被当作闲聊，用户得再说一次“找家理发店”。</span><span data-en lang="en-GB">“My hair’s getting long” leads to small talk. The driver has to ask for a salon explicitly.</span></span>
+    </button><button type="button" data-stage="1" aria-pressed="true">
+      <span class="comparison-label" lang="en">After</span>
+      <span class="comparison-copy"><span data-zh>先询问是否需要找理发店，用户确认后再展示附近的门店。</span><span data-en lang="en-GB">Ask whether the driver wants a haircut, then show nearby salons if they agree.</span></span>
+    </button></div></div>
         <div class="try" data-case="intent" role="group" aria-labelledby="case-1"></div>
       </div>
     </article>
@@ -291,7 +304,14 @@ footer a:first-child { font:normal 17px var(--tube) }
       <div class="example">
         <div>
           <h3 id="battery-title"><span data-zh>基于车辆电量的目的地推荐</span><span data-en lang="en-GB">Battery-aware destination ranking</span></h3>
-          <p><span data-zh>用户语音查找火锅店时，结合车辆剩余电量调整推荐顺序。两家店评分接近时，电量充足则优先推荐较近的一家，电量偏低则优先推荐可在用餐期间充电的一家，并提示额外行驶距离。</span><span data-en lang="en-GB">When a driver asks for hotpot, battery level helps rank similarly rated restaurants. With enough charge, the closer option comes first. At low charge, the car suggests a restaurant with EV charging and shows the extra distance.</span></p>
+          <p><span data-zh>用户说“我想吃火锅”。两家店评分接近，较远的一家可以边吃饭边充电。</span><span data-en lang="en-GB">Two hotpot restaurants have similar ratings. The best choice depends on how much charge is left.</span></p>
+          <div class="comparison"><button type="button" data-stage="0" aria-pressed="false">
+      <span class="comparison-label" lang="en">Before</span>
+      <span class="comparison-copy"><span data-zh>按评分和距离排序，较近的店排第一，用户还得另查充电桩。</span><span data-en lang="en-GB">The closer, higher-rated restaurant comes first. The driver has to look up chargers separately.</span></span>
+    </button><button type="button" data-stage="1" aria-pressed="true">
+      <span class="comparison-label" lang="en">After</span>
+      <span class="comparison-copy"><span data-zh>电量低时优先推荐有充电桩的店，提示多开 400 米。电量充足时仍选近的店。</span><span data-en lang="en-GB">At low charge, prioritise a restaurant with EV charging and explain the extra 400 metres.</span></span>
+    </button></div>
         </div>
         <div class="try" data-case="battery" role="group" aria-labelledby="battery-title"></div>
       </div>
@@ -299,8 +319,18 @@ footer a:first-child { font:normal 17px var(--tube) }
     <article id="routine">
       <div class="example">
         <div>
-          <h3 id="routine-title"><span data-zh>基于出行习惯的主动提醒</span><span data-en lang="en-GB">Routine-based trip suggestions</span></h3>
-          <p><span data-zh>根据历史行程识别用户每周五接孩子、买菜再回家的习惯。仅在周五下班时段且车辆位于公司时，主动推荐这条路线。用户可确认导航、跳过买菜或关闭当天提醒。</span><span data-en lang="en-GB">The car learns a Friday routine of school pickup and grocery shopping on the way home. It suggests the route only on Friday evenings at the office. The driver can start navigation, skip the shop or dismiss the suggestion for the day.</span></p>
+          <div class="proposal-heading">
+            <h3 id="routine-title"><span data-zh>基于出行习惯的主动提醒</span><span data-en lang="en-GB">Routine-based trip suggestions</span></h3>
+            <span class="proposal-status"><span data-zh>未被客户采纳提案</span><span data-en lang="en-GB">Proposal not adopted by the client</span></span>
+          </div>
+          <p><span data-zh>从连续三个周五的行程中识别出固定习惯，结合时间和车辆位置决定何时提醒。</span><span data-en lang="en-GB">Use the last three Friday trips to identify a routine, then check the time and location before suggesting it.</span></p>
+          <div class="comparison"><button type="button" data-stage="0" aria-pressed="false">
+      <span class="comparison-label" lang="en">Before</span>
+      <span class="comparison-copy"><span data-zh>每周都走同一条路线，仍需手动添加学校、菜场和家。</span><span data-en lang="en-GB">The driver enters the school, market and home each week, even when the route stays the same.</span></span>
+    </button><button type="button" data-stage="1" aria-pressed="true">
+      <span class="comparison-label" lang="en">After</span>
+      <span class="comparison-copy"><span data-zh>周五下班时车还在公司，主动建议常用路线。可跳过买菜，也可取消当天提醒。</span><span data-en lang="en-GB">On Friday evenings at the office, suggest the usual route. Let the driver skip the market or dismiss the reminder.</span></span>
+    </button></div>
         </div>
         <div class="try" data-case="routine" role="group" aria-labelledby="routine-title"></div>
       </div>
