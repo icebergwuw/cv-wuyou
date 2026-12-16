@@ -1,0 +1,43 @@
+#projects {scroll-margin-top:16px}
+#projects article,#projects>div {min-width:0}
+.project-summary {padding-bottom:16px;border-bottom:1px solid var(--line)}
+.example {display:grid;grid-template-columns:minmax(0,1fr) 55%;align-items:start;gap:clamp(20px,2.3vw,32px);padding:23px 0;border-bottom:1px solid var(--line)}
+.example h4 {margin:0;font-size:16px;font-weight:600}
+.example p {margin-top:6px;line-height:1.7;text-wrap:pretty}
+#projects .example:last-child {border-bottom:0;padding-bottom:0}
+#demo,#routine {scroll-margin-top:20px}
+#demo .example,#routine .example {padding-top:0}
+#demo p,#routine p {margin-top:11px}
+.try {min-width:0}
+.try #soc {display:none}
+.cockpit-modal #soc {width:min(21cqw,230px);margin:0 6px;accent-color:var(--active)}
+.voice-player #context,.voice-player #context label {display:flex;align-items:center;gap:5px}
+.voice-player #context select {background:white;color:inherit;font:inherit;border:0;border-radius:6px;padding:5px 2px;cursor:pointer}
+.voice-player #context label span {display:none}
+@container (min-width:600px) {
+  .voice-player #context {gap:16px;padding-inline:5px}
+  .voice-player #context label span {display:inline}
+}
+@container (max-width:375px) {
+  .demo-controls:has(#context) [data-op=play] span {display:none}
+  .voice-player #context {gap:2px}
+  .voice-player #context select {font-size:12px;padding-inline:0}
+}
+@media(orientation:landscape) and (min-width:550px) and (max-height:520px) {
+  .cockpit-modal #context {flex-flow:column;width:100%}
+  .cockpit-modal #context label,.cockpit-modal #context select {width:100%}
+  .cockpit-modal #context label span,.cockpit-modal #soc {display:none}
+}
+@media(max-width:860px) {
+  .example {grid-template-columns:1fr;gap:14px;padding:17px 0}
+  .example h4 {font-size:15px}
+}
+@media(max-width:550px) {
+  #projects .row {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px}
+  #projects h3 {flex-basis:100%}
+  #projects .date {margin-left:auto}
+}
+@media print {
+  .try,dialog {display:none!important}
+  .example {display:block;padding:7px 0}
+}

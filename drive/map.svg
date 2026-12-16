@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 640" preserveAspectRatio="none">
+  <defs>
+    <pattern id="grid" width="172" height="124" patternUnits="userSpaceOnUse" patternTransform="rotate(-15)">
+      <rect width="172" height="124" fill="#f3f1ea"/>
+      <path fill="none" stroke="#eae8df" stroke-width="11" d="M15 14H49V31H15ZM76 13H117V28H76ZM138 13H158V43H138ZM14 57H46V97H14ZM81 62H96V109H81ZM111 57H146V69H111ZM117 89H157V106H117Z"/>
+      <path stroke="white" stroke-width="4" fill="none" d="M61 0V124M0 44H130V0M105 44V120M105 79H172M0 102H60"/>
+      <path stroke="white" stroke-width="7" fill="none" d="M0 124V0H172"/>
+    </pattern>
+    <pattern id="east" width="114" height="91" patternUnits="userSpaceOnUse" patternTransform="rotate(23)">
+      <rect width="114" height="91" fill="#f2f0e9"/>
+      <path d="M10 11H61V31H10ZM76 10H103V32H76ZM10 47H40V81H10ZM57 49H104V78H57Z" fill="#e8e6de"/>
+      <path d="M0 91V0H114M48 91V40H0M69 0V40H114M47 40H75" stroke="white" stroke-width="5" fill="none"/>
+    </pattern>
+    <path id="river" d="M566 -80C506 85 417 109 511 243S856 359 659 546Q586 603 602 700"/>
+    <path id="roads" d="M-10 378L356 282Q369 279 382 275L818 161M-20 437L383 331Q403 327 425 342L685 535L818 589M-24 555L297 469L425 435Q452 430 487 454L703 616M140 665L403 586L554 546Q611 532 661 522L824 478M145 -20L295 470L349 663M280 -30L316 85L378 332L455 665M-10 287L344 193L427 172M-12 171L335 82L458 45M63 -16L218 636M743 -23L628 211L810 284M549 192L628 211L724 303L803 330M661 522L471 285M662 522L675 648"/>
+    <path id="highway" d="M-25 108Q220 157 190 289T310 541Q386 598 523 661"/>
+  </defs>
+  <rect width="800" height="640" fill="url(#grid)"/>
+  <path d="M542 0H800V410L680 364L440 142Z" fill="url(#east)"/>
+  <path fill="#c7e4c5" d="M0 175L98 150L134 242L0 277ZM322 0L514 0L446 64L383 76L341 48ZM335 402L389 383Q432 384 457 434L347 453ZM447 600L552 557L569 642H466ZM713 40L800 76V139L690 169L676 131ZM8 560L93 537L107 590L0 620ZM731 527L805 508V555ZM0 0H126L103 60L0 36Z"/>
+  <path d="M0 221Q42 185 124 193M74 163Q84 189 58 261M337 426Q362 430 428 408M744 45L705 147M691 105L787 140M454 616L542 576" stroke="white" stroke-width="3" fill="none"/>
+  <g fill="none">
+    <use href="#river" stroke="#c3e0ce" stroke-width="115"/>
+    <use href="#river" stroke="#fff" stroke-width="91"/>
+    <use href="#river" stroke="#a9d8f4" stroke-width="81"/>
+    <path d="M511 28Q385 147 529 273M713 387Q756 446 656 527" stroke="#c8e7f9" stroke-width="1.5"/>
+    <use href="#roads" stroke="#deddd6" stroke-width="13"/>
+    <use href="#roads" stroke="#fff" stroke-width="10"/>
+    <path stroke="white" stroke-width="10" d="M549 435L519 555M768 318L782 484"/>
+    <use href="#highway" stroke="#dfdcd2" stroke-width="18"/>
+    <use href="#highway" stroke="white" stroke-width="15"/>
+    <use href="#highway" stroke="#fae5b9" stroke-width="9"/>
+    <path stroke="#d5d4cb" stroke-width="2" d="M467 245L561 220M474 260L568 235M617 479L677 524M626 467L687 512"/>
+  </g>
+</svg>

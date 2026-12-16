@@ -1,1132 +1,407 @@
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>吴优 | 智能座舱 AI 产品经理｜地图导航与语音交互</title>
-<link href="./avatar.jpg" rel="icon"/>
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@300;400;500;600&amp;family=Inter:wght@300;400;500;600&amp;family=Noto+Sans+SC:wght@300;400;500;600&amp;display=swap" rel="stylesheet"/>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>吴优 · 智能座舱 AI 产品经理｜车载导航与语音交互</title>
+<meta name="description" content="约克大学人机交互硕士。参与深蓝 S07、L07 的地图语音交互设计，依据车企需求细化导航、车控与媒体的执行顺序，结合实车反馈与语义测试分析地点搜索意图。">
+<link rel="canonical" href="https://wuyou.uk/">
+<meta property="og:title" content="吴优 · 智能座舱 AI 产品经理｜车载导航与语音交互">
+<meta property="og:description" content="约克大学人机交互硕士。参与深蓝 S07、L07 的地图语音交互设计，依据车企需求细化导航、车控与媒体的执行顺序，结合实车反馈与语义测试分析地点搜索意图。">
+<meta property="og:url" content="https://wuyou.uk/">
+<meta property="og:type" content="profile">
+<meta name="theme-color" content="#edece8">
+<link rel="icon" href="data:,">
+<link rel="preload" href="./assets/MetropolitanLine-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+try {
+  const requested = new URLSearchParams(location.search).get('lang');
+  if ((requested || localStorage.getItem('cv-lang')) === 'en') document.documentElement.lang = 'en-GB';
+} catch {}
+</script>
 <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --lake: #7ba5b8;
-      --sand: #d4c4a8;
-      --olive: #8b9d7a;
-      --cream: #f5f0ea;
-      --ink: #2c3e35;
-      --ink-soft: #5a6e65;
-      --ink-light: #8a9e95;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--cream);
-      color: var(--ink);
-      font-family: 'Inter', 'Noto Sans SC', sans-serif;
-      font-weight: 400;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    body.lang-zh [data-en], body.lang-en [data-zh] { display: none !important; }
-    .lang-switch {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      color: var(--ink);
-      background: rgba(255,255,255,0.7);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(139,157,122,0.3);
-      padding: 8px 18px;
-      cursor: pointer;
-      transition: all 0.3s ease;
-      border-radius: 20px;
-      font-weight: 500;
-    }
-    .lang-switch:hover {
-      background: rgba(255,255,255,0.95);
-      border-color: var(--olive);
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(139,157,122,0.15);
-    }
-
-    header {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      padding: 48px 64px;
-      overflow: hidden;
-      background:
-        linear-gradient(90deg, var(--cream) 0%, rgba(245,240,234,0.96) 30%, rgba(245,240,234,0.75) 55%, transparent 100%),
-        url('./hero-bg-new.png') right center / cover no-repeat;
-    }
-
-    .header-content {
-      position: relative;
-      z-index: 2;
-      max-width: 580px;
-      animation: fadeInUp 1s ease;
-    }
-
-    @keyframes fadeInUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .header-nav {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 80px;
-    }
-
-    .nav-logo {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      color: var(--ink-soft);
-      letter-spacing: 0.1em;
-      font-weight: 500;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 28px;
-      list-style: none;
-      align-items: center;
-    }
-
-    .nav-links a {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      color: var(--ink-soft);
-      text-decoration: none;
-      transition: color 0.3s ease, transform 0.2s ease;
-      font-weight: 500;
-    }
-    .nav-links a:hover {
-      color: var(--lake);
-      transform: translateY(-1px);
-    }
-
-    .header-label {
-      font-family: 'Inter', sans-serif;
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      color: var(--olive);
-      margin-bottom: 20px;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .header-name {
-      font-family: 'Crimson Pro', serif;
-      font-size: clamp(68px, 11vw, 130px);
-      font-weight: 400;
-      line-height: 0.95;
-      letter-spacing: 0.01em;
-      color: var(--ink);
-      margin-bottom: 28px;
-    }
-
-    .header-name span {
-      display: block;
-      color: var(--lake);
-      font-weight: 500;
-    }
-
-    .header-tagline {
-      font-size: 15px;
-      font-weight: 400;
-      color: var(--ink-soft);
-      max-width: 480px;
-      line-height: 1.9;
-      margin-bottom: 44px;
-    }
-
-    .header-info {
-      display: flex;
-      gap: 32px;
-      flex-wrap: wrap;
-    }
-
-    .info-item {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      transition: transform 0.2s ease;
-    }
-
-    .info-item:hover {
-      transform: translateY(-2px);
-    }
-
-    .info-label {
-      font-family: 'Inter', sans-serif;
-      font-size: 9px;
-      letter-spacing: 0.1em;
-      color: var(--ink-light);
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-
-    .info-value {
-      font-size: 13px;
-      color: var(--ink);
-      font-weight: 500;
-    }
-
-    .info-value a {
-      color: var(--ink);
-      text-decoration: none;
-      transition: color 0.3s ease;
-    }
-    .info-value a:hover { color: var(--lake); }
-
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 64px;
-    }
-
-    section {
-      padding: 80px 0;
-      border-bottom: 1px solid rgba(139,157,122,0.2);
-    }
-
-    .section-header {
-      display: flex;
-      align-items: baseline;
-      gap: 20px;
-      margin-bottom: 56px;
-    }
-
-    .section-num {
-      font-family: 'Inter', sans-serif;
-      font-size: 10px;
-      color: var(--olive);
-      letter-spacing: 0.1em;
-      font-weight: 600;
-    }
-
-    .section-title {
-      font-family: 'Crimson Pro', serif;
-      font-size: 40px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      color: var(--ink);
-      line-height: 1;
-    }
-
-    .section-line {
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(139,157,122,0.3), transparent);
-    }
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 64px;
-    }
-
-    .trait {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      padding: 20px 0;
-      border-bottom: 1px solid rgba(139,157,122,0.12);
-      transition: all 0.3s ease;
-    }
-
-    .trait:hover {
-      padding-left: 12px;
-      background: rgba(139,157,122,0.03);
-    }
-
-    .trait-icon {
-      width: 36px;
-      height: 36px;
-      border: 1px solid rgba(139,157,122,0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-      transition: all 0.3s ease;
-      border-radius: 6px;
-    }
-
-    .trait:hover .trait-icon {
-      border-color: var(--olive);
-      background: rgba(139,157,122,0.12);
-      transform: scale(1.05);
-    }
-
-    .trait-text {
-      font-size: 13px;
-      color: var(--ink-soft);
-      line-height: 1.7;
-    }
-
-    .trait-text strong {
-      color: var(--ink);
-      font-weight: 600;
-      display: block;
-      font-size: 14px;
-      font-family: 'Crimson Pro', serif;
-    }
-
-    .about-bio {
-      font-size: 14px;
-      line-height: 2;
-      color: var(--ink-soft);
-    }
-
-    .about-bio p + p {
-      margin-top: 20px;
-    }
-
-    .about-bio strong {
-      color: var(--lake);
-      font-weight: 600;
-    }
-
-    .exp-item {
-      display: grid;
-      grid-template-columns: 180px 1fr;
-      gap: 40px;
-      padding: 40px 0;
-      border-bottom: 1px solid rgba(139,157,122,0.12);
-      position: relative;
-      transition: all 0.3s ease;
-    }
-
-    .exp-item::before {
-      content: '';
-      position: absolute;
-      left: -64px;
-      top: 0;
-      width: 2px;
-      height: 0;
-      background: linear-gradient(180deg, var(--lake), var(--olive));
-      transition: height 0.6s ease;
-    }
-
-    .exp-item:hover::before {
-      height: 100%;
-    }
-
-    .exp-item:hover {
-      background: rgba(139,157,122,0.02);
-    }
-
-    .exp-period {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      color: var(--olive);
-      letter-spacing: 0.05em;
-      margin-bottom: 8px;
-      font-weight: 600;
-    }
-
-    .exp-company {
-      font-size: 12px;
-      color: var(--ink-soft);
-      line-height: 1.6;
-    }
-
-    .exp-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
-    .tag {
-      font-family: 'Inter', sans-serif;
-      font-size: 9px;
-      letter-spacing: 0.05em;
-      padding: 4px 10px;
-      border: 1px solid rgba(139,157,122,0.3);
-      color: var(--ink-soft);
-      transition: all 0.3s ease;
-      border-radius: 12px;
-      font-weight: 500;
-    }
-
-    .tag:hover {
-      border-color: var(--lake);
-      color: var(--lake);
-      background: rgba(123,165,184,0.08);
-      transform: translateY(-1px);
-    }
-
-    .exp-title {
-      font-family: 'Crimson Pro', serif;
-      font-size: 26px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      color: var(--ink);
-      line-height: 1.2;
-      margin-bottom: 14px;
-    }
-
-    .exp-desc {
-      font-size: 13px;
-      color: var(--ink-soft);
-      line-height: 1.9;
-      margin-bottom: 16px;
-    }
-
-    .exp-bullets {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .exp-bullets li {
-      font-size: 13px;
-      color: var(--ink-soft);
-      padding-left: 20px;
-      position: relative;
-      line-height: 1.8;
-      transition: color 0.2s ease;
-    }
-
-    .exp-bullets li:hover {
-      color: var(--ink);
-    }
-
-    .exp-bullets li::before {
-      content: '';
-      position: absolute;
-      left: 4px;
-      top: 10px;
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--olive);
-      transition: all 0.3s ease;
-    }
-
-    .exp-bullets li:hover::before {
-      background: var(--lake);
-      transform: scale(1.3);
-    }
-
-    .exp-result {
-      margin-top: 16px;
-      padding: 12px 16px;
-      border-left: 2px solid var(--lake);
-      background: rgba(123,165,184,0.08);
-      font-size: 12px;
-      color: var(--ink);
-      font-family: 'Inter', sans-serif;
-      border-radius: 0 6px 6px 0;
-      font-weight: 500;
-      transition: all 0.3s ease;
-    }
-
-    .exp-result:hover {
-      background: rgba(123,165,184,0.12);
-      transform: translateX(4px);
-    }
-
-    .exp-links {
-      display: flex;
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    .exp-link {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.03em;
-      color: var(--lake);
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.3s ease;
-      font-weight: 500;
-    }
-
-    .exp-link:hover {
-      gap: 10px;
-      color: var(--olive);
-    }
-
-    .exp-link::after {
-      content: '→';
-      transition: transform 0.3s ease;
-    }
-
-    .exp-link:hover::after {
-      transform: translateX(2px);
-    }
-
-    .awards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
-
-    .award-card {
-      background: rgba(255,255,255,0.4);
-      backdrop-filter: blur(8px);
-      padding: 32px;
-      border: 1px solid rgba(139,157,122,0.2);
-      border-radius: 8px;
-      transition: all 0.3s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .award-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 0;
-      height: 2px;
-      background: var(--lake);
-      transition: width 0.4s ease;
-    }
-
-    .award-card:hover {
-      background: rgba(255,255,255,0.6);
-      border-color: var(--olive);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(139,157,122,0.12);
-    }
-
-    .award-card:hover::before {
-      width: 100%;
-    }
-
-    .award-year {
-      font-family: 'Crimson Pro', serif;
-      font-size: 42px;
-      color: var(--ink-light);
-      line-height: 1;
-      margin-bottom: 12px;
-      font-weight: 300;
-    }
-
-    .award-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: 6px;
-    }
-
-    .award-level {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      color: var(--lake);
-      font-weight: 600;
-    }
-
-    .award-org {
-      font-size: 12px;
-      color: var(--ink-soft);
-      margin-top: 8px;
-      line-height: 1.6;
-    }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 40px;
-    }
-
-    .skill-group-title {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      color: var(--olive);
-      margin-bottom: 20px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(139,157,122,0.3);
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-
-    .skill-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid rgba(139,157,122,0.08);
-      transition: all 0.2s ease;
-    }
-
-    .skill-item:hover {
-      padding-left: 4px;
-    }
-
-    .skill-name {
-      font-size: 13px;
-      color: var(--ink-soft);
-    }
-
-    .skill-bar {
-      display: flex;
-      gap: 3px;
-    }
-
-    .skill-dot {
-      width: 6px;
-      height: 6px;
-      border: 1px solid rgba(139,157,122,0.3);
-      transition: all 0.3s ease;
-      border-radius: 50%;
-    }
-
-    .skill-dot.filled {
-      background: var(--lake);
-      border-color: var(--lake);
-    }
-
-    .skill-item:hover .skill-dot.filled {
-      background: var(--olive);
-      border-color: var(--olive);
-      transform: scale(1.2);
-    }
-
-    .edu-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 24px;
-    }
-
-    .edu-card {
-      background: rgba(255,255,255,0.4);
-      backdrop-filter: blur(8px);
-      padding: 40px;
-      border: 1px solid rgba(139,157,122,0.2);
-      border-radius: 8px;
-      transition: all 0.3s ease;
-      position: relative;
-    }
-
-    .edu-card::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      right: 0;
-      width: 80px;
-      height: 80px;
-      border-top: 1px solid rgba(139,157,122,0.2);
-      border-left: 1px solid rgba(139,157,122,0.2);
-      transition: all 0.4s ease;
-    }
-
-    .edu-card:hover {
-      background: rgba(255,255,255,0.6);
-      border-color: var(--olive);
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(139,157,122,0.12);
-    }
-
-    .edu-card:hover::after {
-      width: 120px;
-      height: 120px;
-      border-color: var(--lake);
-    }
-
-    .edu-period {
-      font-family: 'Inter', sans-serif;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      color: var(--olive);
-      margin-bottom: 16px;
-      font-weight: 600;
-    }
-
-    .edu-school {
-      font-family: 'Crimson Pro', serif;
-      font-size: 32px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      color: var(--ink);
-      line-height: 1.1;
-      margin-bottom: 8px;
-    }
-
-    .edu-degree {
-      font-size: 13px;
-      color: var(--ink-soft);
-      margin-bottom: 16px;
-    }
-
-    .edu-note {
-      font-size: 12px;
-      color: var(--ink-light);
-      line-height: 1.8;
-    }
-
-    footer {
-      padding: 64px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .footer-name {
-      font-family: 'Crimson Pro', serif;
-      font-size: 72px;
-      color: var(--ink-light);
-      letter-spacing: 0.02em;
-      line-height: 1;
-      transition: all 0.3s ease;
-      font-weight: 300;
-    }
-
-    .footer-name:hover {
-      color: var(--lake);
-      transform: translateX(4px);
-    }
-
-    .footer-contact {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 8px;
-    }
-
-    .contact-link {
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      letter-spacing: 0.05em;
-      color: var(--ink-soft);
-      text-decoration: none;
-      transition: all 0.3s ease;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-    }
-
-    .contact-link:hover {
-      color: var(--lake);
-      transform: translateX(-4px);
-    }
-
-    .contact-link span {
-      color: var(--ink-light);
-      font-size: 10px;
-      font-weight: 600;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(30px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    @media (max-width: 900px) {
-      header {
-        padding: 32px;
-        background:
-          linear-gradient(180deg, rgba(245,240,234,0.97) 0%, rgba(245,240,234,0.9) 50%, rgba(245,240,234,0.75) 100%),
-          url('./hero-bg-new.png') center center / cover no-repeat;
-      }
-      footer { padding: 32px; }
-      main { padding: 0 32px; }
-      .header-content { max-width: 100%; }
-      .nav-links a { display: none; }
-      .about-grid, .skills-grid, .edu-grid { grid-template-columns: 1fr; }
-      .exp-item { grid-template-columns: 1fr; gap: 16px; }
-      .awards-grid { grid-template-columns: 1fr; }
-      footer { flex-direction: column; gap: 32px; align-items: flex-start; }
-      .footer-name { font-size: 48px; }
-    }
-  </style>
-<meta content="人机交互硕士｜AI Native｜Agent 0→1 落地" name="description"/><meta content="吴优 | 智能座舱 AI 产品经理｜地图导航与语音交互" property="og:title"/><meta content="人机交互硕士｜AI Native｜Agent 0→1 落地" property="og:description"/><meta content="https://wuyou.uk/" property="og:url"/><meta content="profile" property="og:type"/><meta content="https://wuyou.uk/hero-bg-new.png" property="og:image"/><meta content="summary_large_image" name="twitter:card"/><link href="https://wuyou.uk/" rel="canonical"/><style id="release-usability">
-    .header-nav { gap: 20px; flex-wrap: wrap; }
-    .nav-logo { flex-shrink: 0; }
-    .nav-links { gap: 20px; }
-    .header-info { display: grid; grid-template-columns: max-content max-content minmax(0, 1fr) max-content; gap: 24px; align-items: start; }
-    .header-info .info-item { min-width: 0; }
-    .header-info .info-value { line-height: 1.6; }
-    .header-info a { text-decoration: none; }
-    .header-info a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .footer-contact a { min-height: 44px; display: inline-flex; align-items: center; }
-    .exp-content, .edu-card, .trait-text, .skill-group { min-width: 0; }
-    .edu-note { color: var(--ink-soft); }
-    .edu-school, .award-org, .exp-bullets li { overflow-wrap: anywhere; }
-    :focus-visible { outline: 2px solid var(--lake); outline-offset: 4px; }
-    @media (max-width: 520px) {
-      header { padding: 28px 24px; }
-      main { padding: 0 24px; }
-      .header-nav { gap: 16px; }
-      .header-info { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; }
-      .header-info a { display: inline-flex; align-items: center; min-height: 32px; }
-      .edu-card, .award-card { padding: 24px; }
-      .edu-school { font-size: 26px; line-height: 1.35; }
-      .exp-bullets li { font-size: 14px; line-height: 1.8; }
-      .exp-links, .footer-contact { flex-wrap: wrap; }
-    }
-    </style></head>
-<body class="lang-zh">
+@font-face {
+  font-family: "Metropolitan Line";
+  src: url("./assets/MetropolitanLine-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+:root {
+  --paper: #edece8;
+  --ink: #171716;
+  --text: #393935;
+  --muted: #5c5b55;
+  --line: #c9c8c0;
+  --action: #252522;
+  --button: #242420;
+  --underline: #77766d;
+  --sans: "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --tube: "Metropolitan Line", "Gill Sans", var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+* { box-sizing: border-box }
+html:lang(zh) [data-en], html:lang(en) [data-zh] { display:none !important }
+body { width:min(90%,960px); margin:0 auto; padding:clamp(32px,4vw,60px) 0 40px }
+h1,h2,h3,h4,p,ul { margin:0 }
+a { text-decoration:none; color:inherit; text-underline-offset:4px }
+a:hover { text-decoration:underline }
+button { cursor:pointer; font:inherit; border:0; padding:0; background:none; color:inherit }
+:focus-visible { outline:3px solid var(--action); outline-offset:4px }
+::selection { color:white; background:var(--button) }
+header { display:grid; grid-template-columns:1fr auto; align-items:center; padding-bottom:25px }
+h1 { display:flex; align-items:baseline; gap:18px; font:normal 62px/1.05 var(--tube); letter-spacing:-.014em }
+h1 small { font:600 33px/1.2 var(--sans); letter-spacing:.025em }
+.tools,.download,.contacts,.row,.position,footer { display:flex; align-items:center }
+.tools { gap:26px; font-size:14px }
+.languages { display:flex; gap:10px; align-items:center; color:var(--muted) }
+.languages button { min-height:42px; font-weight:500 }
+.languages button:last-child { font:normal 17px var(--tube) }
+.languages button[aria-pressed=true] { color:var(--action); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px }
+.languages::before { content:""; order:1; width:1px; height:13px; background:var(--line) }
+.languages button:last-child { order:2 }
+.download { gap:11px; padding:9px 17px; border-radius:3px; background:var(--button); color:white; font-weight:500; min-height:42px }
+.download:hover { opacity:.88; text-decoration:none }
+.icon { width:14px; height:15px; border-bottom:1.5px solid; position:relative }
+.icon:before,.icon:after { content:""; position:absolute; left:50%; transform:translateX(-50%) }
+.icon:before { top:0; width:1.5px; height:10px; background:currentColor }
+.icon:after { width:6px; height:6px; top:2px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateX(-50%) rotate(45deg) }
+.profile,.contacts { grid-column:1/-1 }
+.profile { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 18px; margin-top:12px }
+.headline { font-size:20px; line-height:1.45; font-weight:500 }
+html:lang(en) .headline { font:normal 25px/1.3 var(--tube) }
+.qualification { line-height:1.5; color:var(--muted) }
+html:lang(en) .qualification { font:normal 19px/1.4 var(--tube) }
+.contacts { gap:0 24px; margin-top:11px; font:normal 18px/1.55 var(--tube); color:var(--text); flex-wrap:wrap }
+.contacts a:hover,footer a:hover { color:var(--action) }
+.contact { display:inline-flex; align-items:center; position:relative; gap:4px; white-space:nowrap }
+.copy { position:relative; width:30px; height:32px; color:var(--muted) }
+.copy:before,.copy:after { content:""; position:absolute; width:9px; height:11px; border:1.3px solid; border-radius:2px; top:8px; left:8px; background:var(--paper) }
+.copy:after { top:12px; left:12px }
+.copy:hover { color:var(--ink) }
+.copy:active { transform:scale(.91) }
+.feedback { position:absolute; bottom:100%; right:0; color:white; background:var(--ink); font:500 13px/1.6 var(--sans); border-radius:4px; white-space:nowrap; pointer-events:none }
+.feedback:not(:empty) { padding:4px 10px }
+section { display:grid; grid-template-columns:19% 1fr; border-top:1px solid var(--line); padding:29px 0 33px }
+h2 { font-size:20px; line-height:1.4; font-weight:600 }
+h2 span[lang] { color:var(--muted); display:block; font:normal 20px/1.25 var(--tube); margin-top:2px }
+html:lang(en) h2 span[lang] { color:var(--ink); font-size:25px; margin-top:0 }
+.row { justify-content:space-between; gap:12px; align-items:baseline }
+.position { gap:15px; align-items:baseline }
+h3 { font-size:20px; line-height:1.45; font-weight:600; letter-spacing:.005em }
+html:lang(en) h3 { font:normal 24px/1.2 var(--tube); letter-spacing:0 }
+.role { font-size:16px; line-height:1.45; color:var(--muted) }
+.date { font:normal 16px/1.4 var(--tube); color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums }
+article + article { border-top:1px solid var(--line); margin-top:30px; padding-top:30px }
+article p,article ul { margin-top:11px; font-size:16px; color:var(--text); line-height:1.72 }
+ul { list-style:none; padding:0 }
+article li { padding-left:17px; position:relative; text-wrap:pretty }
+article li:before { content:""; position:absolute; top:.76em; left:1px; width:4px; height:4px; border-radius:50%; background:var(--muted) }
+article li+li { margin-top:8px }
+strong,h4 { font-weight:600; color:var(--ink) }
+article strong { margin-right:.52em; font-weight:600 }
+.metric { font-weight:650; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums }
+.external { color:var(--action); text-decoration:underline 1px var(--underline); text-underline-offset:4px }
+.external:hover { text-decoration-thickness:2px }
+.external span[aria-hidden] { font-weight:400; font-size:.96em }
+#education h3 { font-size:18px }
+#education article+article { padding-top:0; border:0; margin-top:22px }
+#education p { margin-top:5px }
+#awards li { display:grid; grid-template-columns:7em 1fr auto; align-items:baseline; gap:16px; font-size:16px; color:var(--text) }
+html:lang(en) #awards li { grid-template-columns:13em 1fr auto }
+#awards li+li { margin-top:12px }
+footer { border-top:1px solid var(--line); justify-content:space-between; padding:18px 0; color:var(--muted); font-size:14px }
+footer a:first-child { font:normal 17px var(--tube) }
+@media(max-width:960px) {
+  section { grid-template-columns:17% 1fr }
+  .position { flex-wrap:wrap; gap:4px 10px }
+  html:lang(en) .position { display:grid }
+}
+@media(max-width:760px) {
+  body { width:auto; margin:0 6%; padding-top:28px }
+  header { padding-bottom:21px }
+  h1 { font-size:43px; gap:10px }
+  h1 small { font-size:22px }
+  .tools { gap:17px }
+  .download { padding:8px 12px }
+  .profile { margin-top:12px }
+  .headline { font-size:17px }
+  html:lang(en) .headline { font-size:20px }
+  .qualification { font-size:15px }
+  html:lang(en) .qualification { font-size:17px; text-wrap:balance }
+  .contacts { font-size:16px; gap:4px 10px; margin-top:7px }
+  .contact { gap:1px }
+  .copy { height:36px }
+  .copy:before { top:10px }
+  .copy:after { top:14px }
+  section { display:block; padding:20px 0 24px }
+  h2 { display:flex; gap:10px; align-items:baseline; font-size:18px; margin-bottom:16px }
+  h2 span[lang] { font-size:18px }
+  html:lang(en) h2 span[lang] { font-size:22px }
+  .row { gap:8px }
+  h3,#education h3 { font-size:17px }
+  html:lang(en) h3 { font-size:21px }
+  .date { font-size:15px }
+  .role { font-size:14px }
+  article ul, article p { font-size:15px; margin-top:9px; line-height:1.67 }
+  article+article { margin-top:21px; padding-top:22px }
+  article li { padding-left:13px }
+  #awards li,html:lang(en) #awards li { grid-template-columns:1fr auto; gap:3px 10px; font-size:14px }
+  #awards li>.date { grid-column:2; grid-row:1 }
+  #awards li>span:not(.date) { grid-column:1/-1 }
+}
+@media(max-width:550px) {
+  h1 { font-size:clamp(30px,9.5vw,42px) }
+  h1 small { font-size:18px }
+  .languages { gap:7px; font-size:13px }
+  .languages button:last-child { font-size:15px }
+  .tools { gap:13px }
+  .download { min-height:36px; gap:7px; padding:7px 11px; font:normal 15px var(--tube) }
+  .desktop,.contacts > a { display:none }
+  .headline { font-size:clamp(15px,4.25vw,17px) }
+  .row { display:grid; grid-template-columns:1fr auto; gap:4px 8px }
+  .position,html:lang(en) .position { display:contents }
+  .role { grid-column:1/-1 }
+  .row .date { grid-area:1/2 }
+
+  html:lang(en) #education .row { display:block }
+  html:lang(en) #education .role { display:block; margin-top:4px }
+}
+@media(max-width:365px) {
+  body { margin:0 5% }
+  .headline { font-size:14px }
+  .tools { gap:9px }
+  .download { padding:6px 8px }
+  .contacts { font-size:14px; column-gap:7px }
+  .contact { gap:0 }
+  .copy { width:25px }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .download,.icon,.copy { transition:opacity .18s, transform .18s, color .18s }
+  .download:is(:hover,:focus-visible) .icon { transform:translateY(2px) }
+  .feedback:not(:empty) { animation:copy-feedback .16s ease-out }
+  @keyframes copy-feedback { from { opacity:0; transform:translateY(3px) } }
+  .contacts a, footer a, .external {
+    background-image:linear-gradient(currentColor,currentColor);
+    background-size:0 1px;
+    background-position:left bottom;
+    background-repeat:no-repeat;
+    transition:background-size .2s ease-out;
+  }
+  .contacts a:hover,footer a:hover,.external:hover {
+    text-decoration:none;
+    background-size:100% 1px;
+  }
+  .external { text-decoration:none }
+}
+@media(prefers-reduced-motion:reduce) {
+  :root { scroll-behavior:auto }
+  * { transition:none!important }
+}
+@media print {
+  @page { margin:14mm }
+  :root { background:white }
+  body { margin:0; width:100%; padding:0 }
+  .tools, footer, .copy, .feedback { display:none }
+  section { display:block; padding:12px 0 }
+  h2 { display:flex; align-items:baseline; gap:10px; margin-bottom:10px }
+  .row,li,.example { break-inside:avoid }
+  h2,.row { break-after:avoid }
+  article p,article ul,#awards li { font-size:11pt }
+}
+</style>
+<link rel="stylesheet" href="./drive/cases.css">
+<link rel="stylesheet" href="./drive/cockpit.css">
+</head>
+<body id="top">
 <header>
-<div class="header-content">
-<nav class="header-nav">
-<div class="nav-logo">WU YOU · CV · 2026</div>
-<ul class="nav-links">
-<li data-zh=""><a href="#experience">经历</a></li>
-<li data-zh=""><a href="#education">教育</a></li>
-<li data-zh=""><a href="#awards">奖项</a></li>
-<li data-zh=""><a href="#skills">技能</a></li>
-<li data-en=""><a href="#experience">Experience</a></li>
-<li data-en=""><a href="#education">Education</a></li>
-<li data-en=""><a href="#awards">Awards</a></li>
-<li data-en=""><a href="#skills">Skills</a></li>
-<li><button class="lang-switch" id="langBtn">EN</button></li>
-</ul>
-</nav>
-<div class="header-label">DIGITAL COCKPIT · AI NATIVE · HCI</div>
-<h1 class="header-name">WU<span>YOU</span></h1>
-<p class="header-tagline" data-zh=""><strong style="color:var(--lake)">智能座舱 AI 产品经理｜地图导航与语音交互</strong><br/>人机交互硕士｜AI Native｜Agent 0→1 落地</p>
-<p class="header-tagline" data-en=""><strong style="color:var(--lake)">Digital Cockpit AI Product Manager | Navigation and Voice Interaction</strong><br/>MSc HCI | AI Native | Agent 0-to-1 Delivery</p>
-<div class="header-info">
-<div class="info-item">
-<span class="info-label" data-zh="">邮箱</span>
-<span class="info-label" data-en="">Email</span>
-<span class="info-value"><a href="mailto:wyou561@163.com">wyou561@163.com</a></span>
-</div>
-<div class="info-item">
-<span class="info-label" data-zh="">电话</span>
-<span class="info-label" data-en="">Phone</span>
-<span class="info-value" data-zh=""><a href="tel:+8617689790507">176 8979 0507</a></span>
-<span class="info-value" data-en=""><a href="tel:+8617689790507">+86 176 8979 0507</a></span>
-</div>
-<div class="info-item">
-<span class="info-label" data-zh="">学历</span>
-<span class="info-label" data-en="">Education</span>
-<span class="info-value" data-zh="">MSc HCI · 约克大学</span>
-<span class="info-value" data-en="">MSc HCI · University of York</span>
-</div>
-<div class="info-item">
-<span class="info-label" data-zh="">简历</span>
-<span class="info-label" data-en="">Resume</span>
-<span class="info-value"><a class="resume-download" download="CVC.pdf" href="./CVC.pdf"><span data-zh="">下载简历 PDF</span><span data-en="">Download CV PDF</span></a></span>
-</div>
-</div>
-</div>
+  <h1>Wu You <small lang="zh-CN">吴优</small></h1>
+  <div class="tools">
+    <div class="languages">
+      <button lang="zh-CN" id="langBtn" aria-pressed="true">中文</button>
+      <button lang="en-GB" id="english" aria-pressed="false" aria-label="English">EN</button>
+    </div>
+    <a class="download" href="./CVC.pdf" download="Wu-You-CV-ZH.pdf">
+      <span class="icon" aria-hidden="true"></span>
+      <span><span class="desktop"><span data-zh>下载简历</span><span data-en>Chinese CV</span> · </span>PDF</span>
+    </a>
+  </div>
+  <div class="profile">
+    <p class="headline"><span data-zh>智能座舱 AI 产品经理｜车载导航与语音交互</span><span data-en lang="en-GB">AI Product Manager for in-car navigation and voice interaction</span></p>
+    <p class="qualification"><span data-zh>约克大学人机交互硕士</span><span data-en lang="en-GB">University of York · MSc in Human–Computer Interaction</span></p>
+  </div>
+  <div class="contacts">
+    <div class="contact">
+      <a href="mailto:wyou561@163.com">wyou561@163.com</a>
+      <button class="copy" data-value="wyou561@163.com" data-cn="复制邮箱" data-gb="Copy email address" aria-label="复制邮箱"></button>
+      <span class="feedback" role="status"></span>
+    </div>
+    <div class="contact">
+      <a href="tel:+8617689790507">+86 176 8979 0507</a>
+      <button class="copy" data-value="+8617689790507" data-cn="复制电话" data-gb="Copy phone number" aria-label="复制电话"></button>
+      <span class="feedback" role="status"></span>
+    </div>
+    <a href="https://wuyou.uk/">wuyou.uk</a>
+  </div>
 </header>
 <main>
-<section id="about">
-<div class="section-header reveal">
-<h2 class="section-title" data-zh="">关于我</h2>
-<h2 class="section-title" data-en="">About</h2>
-<div class="section-line"></div>
-</div>
-<div class="about-grid">
-<div class="about-traits reveal">
-<div class="trait">
-<div class="trait-icon">⬡</div>
-<div class="trait-text">
-<strong data-zh="">智能座舱 × AI</strong>
-<strong data-en="">Cockpit × AI</strong>
-<span data-zh="">智能座舱产品经理</span>
-<span data-en="">Digital Cockpit Product Manager</span>
-</div>
-</div>
-<div class="trait">
-<div class="trait-icon">◇</div>
-<div class="trait-text">
-<strong data-zh="">地图 × 语音</strong>
-<strong data-en="">Navigation × Voice</strong>
-<span data-zh="">智能座舱 AI 产品经理｜地图导航与语音交互</span>
-<span data-en="">Digital Cockpit AI Product Manager | Navigation and Voice Interaction</span>
-</div>
-</div>
-<div class="trait">
-<div class="trait-icon">△</div>
-<div class="trait-text">
-<strong data-zh="">AI Native × Agent</strong>
-<strong data-en="">AI Native × Agent</strong>
-<span data-zh="">AI 产品经理</span>
-<span data-en="">AI Product Manager</span>
-</div>
-</div>
-<div class="trait">
-<div class="trait-icon">◎</div>
-<div class="trait-text">
-<strong data-zh="">HCI × 车辆设计</strong>
-<strong data-en="">HCI × Vehicle Design</strong>
-<span data-zh="">车辆与座舱设计学员</span>
-<span data-en="">Vehicle and Cockpit Design Trainee</span>
-</div>
-</div>
-</div>
-<div class="about-bio reveal">
-<div data-zh=""><p>目前在镁佳科技担任智能座舱产品经理，围绕地图与语音 Agent，将出行场景转化为座舱产品设计。</p><p>此前在猎豹移动担任AI 产品经理，参与 EasyClaw 工作流、自动运营系统和社区设计，将用户场景与反馈带入产品优化。</p><p>约克大学（英国）人机交互 硕士背景，结合 CDS 车辆与座舱设计训练，关注从用户研究到车内交互体验的连接。</p></div>
-<div data-en=""><p>At Megatronix, I work as a Digital Cockpit Product Manager, translating mobility scenarios into navigation and voice Agent experiences.</p><p>Previously an AI Product Manager at Cheetah Mobile, I worked on EasyClaw workflows, automated operations and community design, connecting user scenarios and feedback with product improvements.</p><p>My Master's in Human-Computer Interaction background at University of York, UK, together with CDS vehicle and cockpit design training, connects user research with in-car interaction design.</p></div>
-</div>
-</div>
-</section>
-<section id="experience">
-<div class="section-header reveal">
-<h2 class="section-title" data-zh="">工作 &amp; 项目</h2>
-<h2 class="section-title" data-en="">Experience</h2>
-<div class="section-line"></div>
-</div>
-<div class="exp-item reveal">
-<div class="exp-meta">
-<div class="exp-period">Jun 2026 - Present</div>
-<div class="exp-company" data-zh="">镁佳科技</div>
-<div class="exp-company" data-en="">Megatronix</div>
-<div class="exp-tags">
-<span class="tag" data-zh="">智能座舱</span>
-<span class="tag" data-zh="">地图 Agent</span>
-<span class="tag" data-zh="">语音交互</span>
-<span class="tag" data-en="">Digital Cockpit</span>
-<span class="tag" data-en="">Navigation Agent</span>
-<span class="tag" data-en="">Voice</span>
-</div>
-</div>
-<div class="exp-content">
-<div class="exp-title" data-zh="">智能座舱产品经理</div>
-<div class="exp-title" data-en="">Digital Cockpit Product Manager</div>
-<ul class="exp-bullets" data-zh=""><li><strong>7 款全球车型座舱 AI 产品规划：</strong>负责长安深蓝 SL03、S05、L06、L07、S07、S09、马自达 EZ6(6e) 的平台化智能座舱产品 UE 定义及设计，主要负责地图 Agent 和语音 Agent 模块</li><li><strong>地图 Agent 场景设计：</strong>聚焦导航、POI、路线规划与出行决策场景，优化 50+ 项多指令意图、新增 20+ 个场景模糊指令意图识别，与 NLU 团队共同从传统搜索导航升级至导航 Agent 优化使用体验，使用户意图识别率提高约 135%</li><li><strong>语音 Agent 体验优化：</strong>分析车内语音指令、多轮对话、任务中断与误识别等 100+ 体验问题，通过新增端侧语音功能点的形式，突破传统大模型速度限制，提高用户意图识别率，共 20+ 任务意图的平均语音响应时间降至约 20%</li></ul>
-<ul class="exp-bullets" data-en=""><li><strong>Cockpit AI planning for seven global vehicle models:</strong> defined and designed platform-level cockpit UE for DEEPAL SL03, S05, L06, L07, S07, S09 and Mazda EZ6(6e), primarily covering Navigation Agent and Voice Agent modules.</li><li><strong>Navigation Agent scenario design:</strong> optimised 50+ multi-command intents and added recognition for 20+ ambiguous scenario-based command intents across navigation, POI, route planning and travel decisions. Worked with the NLU team to upgrade traditional search-based navigation to a Navigation Agent, increasing user-intent recognition by approximately 135%.</li><li><strong>Voice Agent experience optimisation:</strong> analysed 100+ issues involving in-car voice commands, multi-turn dialogue, task interruption and misrecognition. Added on-device voice capabilities to address conventional large-model latency and improve intent recognition; average voice response time across 20+ task intents fell to approximately 20% of its previous level.</li></ul>
-</div>
-</div>
-<div class="exp-item reveal">
-<div class="exp-meta">
-<div class="exp-period">2025.10 - 2026.06</div>
-<div class="exp-company" data-zh="">猎豹移动</div>
-<div class="exp-company" data-en="">Cheetah Mobile</div>
-<div class="exp-tags">
-<span class="tag" data-zh="">AI Agent</span>
-<span class="tag" data-zh="">产品经理</span>
-<span class="tag" data-zh="">自动化</span>
-<span class="tag" data-en="">AI Agent</span>
-<span class="tag" data-en="">Product</span>
-<span class="tag" data-en="">Automation</span>
-</div>
-</div>
-<div class="exp-content">
-<div class="exp-title" data-zh="">AI 产品经理</div>
-<div class="exp-title" data-en="">AI Product Manager</div>
-<ul class="exp-bullets" data-zh=""><li><strong>EasyClaw（首个国产龙虾）AI 工作流设计：</strong>设计自媒体、产品、运营、客服等行业的 12 个 Agent，为 EasyClaw 产品拓宽适合业务方向</li><li><strong>设计多 Agent 自动运营系统 - xc.easyclaw.com：</strong>覆盖运营、客服、KOL 等 6 条业务线，为增长组提升效率 400%，EasyClaw 官推涨粉至 418%</li><li><strong>设计龙虾社区 - club.easyclaw.com：</strong>设计 UGC + AI Agent 模式，收集 200+ 用户真实使用场景案例和痛点，反馈至产品优化方向完成闭环</li></ul>
-<ul class="exp-bullets" data-en=""><li><strong>EasyClaw AI workflow design:</strong> designed 12 Agents for content creation, product, operations and customer service, expanding applicable business directions for EasyClaw, described in the source resume as the first domestic OpenClaw-style product.</li><li><strong>Multi-Agent automated operations system - xc.easyclaw.com:</strong> covered six business lines including operations, customer service and KOLs, increased growth-team efficiency by 400%, and brought EasyClaw's official social following to 418% of its baseline.</li><li><strong>Lobster Community - club.easyclaw.com:</strong> designed a UGC + AI Agent model, collected 200+ real user scenarios and pain points, and fed findings back into product improvements to close the feedback loop.</li></ul>
-<div class="exp-links">
-<a class="exp-link" data-zh="" href="https://xc.easyclaw.com" rel="noopener noreferrer" target="_blank">星辰 AI Agent</a>
-<a class="exp-link" data-zh="" href="https://club.easyclaw.com" rel="noopener noreferrer" target="_blank">龙虾社区</a>
-<a class="exp-link" data-en="" href="https://xc.easyclaw.com" rel="noopener noreferrer" target="_blank">Xingchen AI Agent</a>
-<a class="exp-link" data-en="" href="https://club.easyclaw.com" rel="noopener noreferrer" target="_blank">Lobster Community</a>
-</div>
-</div>
-</div>
-<div class="exp-item reveal">
-<div class="exp-meta">
-<div class="exp-period">2024.10-2025.1</div>
-<div class="exp-company" data-zh="">约克游 - 城市地图 App</div>
-<div class="exp-company" data-en="">York Explorer - City Map App</div>
-<div class="exp-tags">
-<span class="tag" data-zh="">用户研究</span>
-<span class="tag" data-zh="">交互设计</span>
-<span class="tag" data-zh="">游戏化</span>
-<span class="tag" data-en="">User Research</span>
-<span class="tag" data-en="">IxD</span>
-<span class="tag" data-en="">Gamification</span>
-</div>
-</div>
-<div class="exp-content">
-<div class="exp-title" data-zh="">交互设计</div>
-<div class="exp-title" data-en="">Interaction Design</div>
-<div class="exp-desc" data-zh="">背景：为英国约克市政府开发探索型 App 原型，鼓励游客游览本地小众商店</div>
-<div class="exp-desc" data-en="">Background: developed an exploratory app prototype for the City of York Council, encouraging tourists to visit local independent shops.</div>
-<ul class="exp-bullets" data-zh=""><li><strong>构建用户问卷体系：</strong>调研用户，明确核心功能：地图导航、兴趣点推荐、活动提示</li><li><strong>引入游戏化机制：</strong>签到奖励、探索成就系统，设计以“任务驱动”和“探索成就”为核心的游戏化界面</li><li><strong>组织并参与用户测试：</strong>收集反馈并进行迭代优化，确保应用程序易用且符合用户预期</li></ul>
-<ul class="exp-bullets" data-en=""><li><strong>User survey framework:</strong> researched users to define map navigation, POI recommendations and event notifications as core features.</li><li><strong>Gamification:</strong> designed task-driven and exploration-achievement interfaces with check-in rewards and exploration achievements.</li><li><strong>User testing:</strong> organised and participated in testing, collected feedback and iterated to improve usability and meet user expectations.</li></ul>
-<div class="exp-result" data-zh="">成果：用户反馈显示游玩约克的体验度提升 70%，英国导师认可并获推至政府竞选</div>
-<div class="exp-result" data-en="">Result: user feedback indicated a 70% improvement in the York exploration experience; recognised by a UK supervisor and recommended for government selection.</div>
-</div>
-</div>
-<div class="exp-item reveal">
-<div class="exp-meta">
-<div class="exp-period">2024.1 - 2024.2</div>
-<div class="exp-company" data-zh="">CDS 交通工具设计学院</div>
-<div class="exp-company" data-en="">CDS Transportation Design Institute</div>
-<div class="exp-tags">
-<span class="tag" data-zh="">车辆设计</span>
-<span class="tag" data-zh="">座舱 HMI</span>
-<span class="tag" data-en="">Vehicle Design</span>
-<span class="tag" data-en="">Cockpit HMI</span>
-</div>
-</div>
-<div class="exp-content">
-<div class="exp-title" data-zh="">车辆与座舱设计学员</div>
-<div class="exp-title" data-en="">Vehicle and Cockpit Design Trainee</div>
-<div class="exp-desc" data-zh="">背景：参与设计训练，完成四门轿车外观与内饰概念方案，理解整车 Package、造型比例与座舱体验约束</div>
-<div class="exp-desc" data-en="">Background: completed design training and a four-door sedan exterior and interior concept, developing an understanding of vehicle package, proportions and cockpit experience constraints.</div>
-<ul class="exp-bullets" data-zh=""><li><strong>用户与场景分析：</strong>分析城市出行需求、驾驶者视野、乘坐姿态与操作触点，提炼用户偏好与座舱功能布局</li><li><strong>车辆与座舱方案：</strong>围绕外观比例、内饰分区、HMI 触点与空间可行性进行，建立车辆设计与交互体验连接</li><li><strong>高强度迭代：</strong>每日 14 小时训练草图、线条、比例与功能完整性表达，持续优化概念方案的完整度</li></ul>
-<ul class="exp-bullets" data-en=""><li><strong>User and scenario analysis:</strong> examined urban mobility needs, driver visibility, seating posture and control touchpoints to identify user preferences and cockpit layouts.</li><li><strong>Vehicle and cockpit concept:</strong> connected vehicle design with interaction experience through exterior proportions, interior zoning, HMI touchpoints and spatial feasibility.</li><li><strong>Intensive iteration:</strong> practised sketching, linework, proportions and functional expression for 14 hours per day to refine concept completeness.</li></ul>
-<div class="exp-result" data-zh="">成果：完成一辆四门 GT 的外观与内饰概念设计，形成从车辆造型、Package 到智能座舱 HMI 的跨域理解</div>
-<div class="exp-result" data-en="">Result: completed a four-door GT exterior and interior concept, connecting vehicle styling and package with digital-cockpit HMI.</div>
-</div>
-</div>
-</section>
-<section id="education">
-<div class="section-header reveal">
-<h2 class="section-title" data-zh="">教育背景</h2>
-<h2 class="section-title" data-en="">Education</h2>
-<div class="section-line"></div>
-</div>
-<div class="edu-grid">
-<div class="edu-card reveal">
-<div class="edu-period">2024.9-2025.9</div>
-<div class="edu-school" data-zh="">约克大学（英国）</div>
-<div class="edu-school" data-en="">University of York, UK</div>
-<div class="edu-degree" data-zh="">人机交互 硕士</div>
-<div class="edu-degree" data-en="">Master's in Human-Computer Interaction</div>
-<div class="edu-note" data-zh="">英国 Times 排名 17，欧洲多地研学汽车文化（纽北、古德伍德等），专攻 AI 出行方向，App 原型被推至英国议会</div>
-<div class="edu-note" data-en="">Ranked 17th by The Times in the UK; explored automotive culture at the Nurburgring, Goodwood and other European locations; focused on AI mobility, with an app prototype recommended to the UK Parliament.</div>
-</div>
-<div class="edu-card reveal">
-<div class="edu-period">2020.9-2024.6</div>
-<div class="edu-school" data-zh="">广州大学华软软件学院</div>
-<div class="edu-school" data-en="">Huaruan Software Institute, Guangzhou University</div>
-<div class="edu-degree" data-zh="">软件工程 本科</div>
-<div class="edu-degree" data-en="">Bachelor's in Software Engineering</div>
-<div class="edu-note" data-zh="">专注主导开发 AI 产品，三个广东省级奖项，创立三个大型组织</div>
-<div class="edu-note" data-en="">Led AI product development, received three Guangdong provincial awards and founded three large organisations.</div>
-</div>
-</div>
-</section>
-<section id="awards">
-<div class="section-header reveal">
-<h2 class="section-title" data-zh="">主要奖项</h2>
-<h2 class="section-title" data-en="">Awards</h2>
-<div class="section-line"></div>
-</div>
-<div class="awards-grid">
-<div class="award-card reveal">
-<div class="award-year">2023.06</div>
-<div class="award-name" data-zh="">全国大学生三创赛</div>
-<div class="award-name" data-en="">National 3C Challenge</div>
-<div class="award-level" data-zh="">广东省一等奖</div>
-<div class="award-level" data-en="">Guangdong First Prize</div>
-<div class="award-org" data-zh="">第十三届全国大学生“创新、创意及创业”挑战赛</div>
-<div class="award-org" data-en="">13th National Collegiate Innovation, Creativity and Entrepreneurship Challenge</div>
-</div>
-<div class="award-card reveal">
-<div class="award-year">2023.07</div>
-<div class="award-name" data-zh="">中国国际“互联网+”大赛</div>
-<div class="award-name" data-en="">China Internet+ Competition</div>
-<div class="award-level" data-zh="">广东省铜奖</div>
-<div class="award-level" data-en="">Guangdong Bronze</div>
-<div class="award-org" data-zh="">第九届中国国际“互联网+”大学生创新创业大赛产业赛道</div>
-<div class="award-org" data-en="">9th China International Internet+ Innovation and Entrepreneurship Competition, Industry Track</div>
-</div>
-<div class="award-card reveal">
-<div class="award-year">2023.06</div>
-<div class="award-name" data-zh="">全国大学生三创赛</div>
-<div class="award-name" data-en="">National 3C Challenge</div>
-<div class="award-level" data-zh="">广东省二等奖</div>
-<div class="award-level" data-en="">Guangdong Second Prize</div>
-<div class="award-org" data-zh="">第十三届全国大学生“创新、创意及创业”挑战赛</div>
-<div class="award-org" data-en="">13th National Collegiate Innovation, Creativity and Entrepreneurship Challenge</div>
-</div>
-<div class="award-card reveal">
-<div class="award-year">2022.07</div>
-<div class="award-name" data-zh="">中国国际“互联网+”大赛</div>
-<div class="award-name" data-en="">China Internet+ Competition</div>
-<div class="award-level" data-zh="">广东省铜奖</div>
-<div class="award-level" data-en="">Guangdong Bronze</div>
-<div class="award-org" data-zh="">第八届中国国际“互联网+”大学生创新创业大赛高教主赛道</div>
-<div class="award-org" data-en="">8th China International Internet+ Innovation and Entrepreneurship Competition, Higher Education Track</div>
-</div>
-</div>
-</section>
-<section id="skills">
-<div class="section-header reveal">
-<h2 class="section-title" data-zh="">技能</h2>
-<h2 class="section-title" data-en="">Skills</h2>
-<div class="section-line"></div>
-</div>
-<div class="skills-grid">
-<div class="skill-group reveal">
-<div class="skill-group-title" data-zh="">地图与语音</div>
-<div class="skill-group-title" data-en="">Navigation &amp; Voice</div>
-<div class="skill-item"><span class="skill-name" data-zh="">地图 Agent</span><span class="skill-name" data-en="">Navigation Agent</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">语音 Agent</span><span class="skill-name" data-en="">Voice Agent</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">多轮对话</span><span class="skill-name" data-en="">Multi-turn dialogue</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">路线规划</span><span class="skill-name" data-en="">Route planning</span></div>
-</div>
-<div class="skill-group reveal">
-<div class="skill-group-title" data-zh="">研究与设计</div>
-<div class="skill-group-title" data-en="">Research &amp; Design</div>
-<div class="skill-item"><span class="skill-name" data-zh="">用户测试</span><span class="skill-name" data-en="">User testing</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">游戏化</span><span class="skill-name" data-en="">Gamification</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">HMI</span><span class="skill-name" data-en="">HMI</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">用户问卷</span><span class="skill-name" data-en="">User surveys</span></div>
-</div>
-<div class="skill-group reveal">
-<div class="skill-group-title" data-zh="">Agent 产品</div>
-<div class="skill-group-title" data-en="">Agent Products</div>
-<div class="skill-item"><span class="skill-name" data-zh="">UGC + AI Agent</span><span class="skill-name" data-en="">UGC + AI Agent</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">AI Native</span><span class="skill-name" data-en="">AI Native</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">工作流设计</span><span class="skill-name" data-en="">Workflow design</span></div>
-<div class="skill-item"><span class="skill-name" data-zh="">自动运营</span><span class="skill-name" data-en="">Automated operations</span></div>
-</div>
-</div>
-</section>
+  <section id="experience">
+    <h2><span data-zh>工作经历</span><span lang="en-GB">Experience</span></h2>
+    <div><article>
+      <div class="row">
+        <div class="position"><h3><span data-zh>镁佳科技</span><span data-en lang="en-GB">Megatronix</span></h3><span class="role"><span data-zh>智能座舱产品经理</span><span data-en lang="en-GB">Digital Cockpit Product Manager</span></span></div>
+        <div class="date"><span data-zh>2026.06 – 2026.11</span><span data-en lang="en-GB">Jun 2026 – Nov 2026</span></div>
+      </div>
+      <ul><li><strong><span data-zh>平台化座舱体验</span><span data-en lang="en-GB">Shared cockpit platform</span></strong> <span data-zh>负责平台化座舱体验定义与设计，重点负责地图 Agent 与语音 Agent 模块。平台覆盖深蓝 SL03、S05、L06、L07、S07、S09 及马自达 EZ6（6e）共 <b class="metric">7 款车型</b>。</span><span data-en lang="en-GB">I defined and designed the in-car experience for the navigation and voice agents on a platform shared by <b class="metric">seven models</b>, the DEEPAL SL03, S05, L06, L07, S07 and S09, and the Mazda EZ6 (6e).</span></li>
+<li><strong><span data-zh>导航意图与场景设计</span><span data-en lang="en-GB">Navigation intents and scenarios</span></strong> <span data-zh>围绕导航、兴趣点（POI）搜索、路线规划与出行决策，与 NLU 团队协作优化 <b class="metric">50+</b> 项多指令意图，新增 20+ 项模糊指令意图。</span><span data-en lang="en-GB">I worked with the natural language understanding team to refine <b class="metric">50+</b> multi-command intents and add 20+ intents for ambiguous requests across navigation, point-of-interest searches, route planning and travel decisions.</span></li>
+<li><strong><span data-zh>端侧语音体验</span><span data-en lang="en-GB">On-device voice interaction</span></strong> <span data-zh>分析多轮对话、任务中断及误识别等 100+ 个体验问题，通过新增端侧语音功能点优化 20+ 项任务意图的响应体验。</span><span data-en lang="en-GB">I analysed 100+ issues involving multi-turn dialogue, interruptions and misrecognition. Adding on-device voice functions improved how the system responded to 20+ task intents.</span></li></ul>
+    </article>
+<article>
+      <div class="row">
+        <div class="position"><h3><span data-zh>猎豹移动</span><span data-en lang="en-GB">Cheetah Mobile</span></h3><span class="role"><span data-zh>AI 产品经理</span><span data-en lang="en-GB">AI Product Manager</span></span></div>
+        <div class="date"><span data-zh>2025.10 – 2026.06</span><span data-en lang="en-GB">Oct 2025 – Jun 2026</span></div>
+      </div>
+      <ul><li><strong><span data-zh>EasyClaw AI Agent 工作流设计</span><span data-en lang="en-GB">EasyClaw AI workflows</span></strong> <span data-zh>面向内容创作、产品、运营、客服等场景设计 <b class="metric">12 个 Agent</b>，探索各类岗位任务适用的工作流。</span><span data-en lang="en-GB">I designed <b class="metric">12 agents</b> for content creation, product management, operations and customer service to explore how each role could use them in day-to-day work.</span></li>
+<li><strong><a class="external" href="https://xc.easyclaw.com" target="_blank" rel="noopener noreferrer"><span data-zh>多 Agent 运营系统</span><span data-en lang="en-GB">Multi-agent operations system</span> <span aria-hidden="true">↗</span></a></strong> <span data-zh>为增长团队设计多 Agent 自动运营系统，覆盖运营、客服、KOL 等 6 条业务线。</span><span data-en lang="en-GB">I designed a system for the growth team that automated work across six business areas, including operations, customer support and influencer relations.</span></li>
+<li><strong><a class="external" href="https://club.easyclaw.com" target="_blank" rel="noopener noreferrer"><span data-zh>用户场景社区</span><span data-en lang="en-GB">User community</span> <span aria-hidden="true">↗</span></a></strong> <span data-zh>设计用户交流与反馈社区，收集 <b class="metric">200+</b> 个真实使用场景和痛点，为产品优化提供依据。</span><span data-en lang="en-GB">I designed a community where users could exchange feedback and collected <b class="metric">200+</b> examples of real-world use and pain points to guide product improvements.</span></li></ul>
+    </article></div>
+  </section>
+  <section id="projects">
+    <h2><span data-zh>项目经历</span><span lang="en-GB">Projects</span></h2>
+    <div><article>
+      <div class="row">
+        <div class="position"><h3><span data-zh>MegaClaw · 车载地图语音交互</span><span data-en lang="en-GB">MegaClaw · Voice navigation</span></h3>
+          <span class="role"><span data-zh>镁佳科技</span><span data-en lang="en-GB">Megatronix</span></span>
+        </div>
+        <div class="date"><span data-zh>2026.06 – 2026.11</span><span data-en lang="en-GB">Jun 2026 – Nov 2026</span></div>
+      </div>
+      <p class="project-summary"><span data-zh>参与深蓝 S07、L07 的地图语音交互设计，依据车企需求细化导航、车控与媒体的执行顺序，结合实车反馈与语义测试分析地点搜索意图。</span><span data-en lang="en-GB">Contributed to voice navigation on the DEEPAL S07 and L07. Translated client requirements into rules for coordinating navigation, climate control and media, and analysed destination searches using language tests and in-car feedback.</span></p>
+      <div class="example">
+        <div><h4 id="case-0"><span data-zh>多任务编排与导航优先级</span><span data-en lang="en-GB">Task sequencing and navigation priority</span></h4><p><span data-zh>驾驶者需要及时查看路线，逐项播报车控和媒体操作会延迟导航提示。为此，将路线显示与首次导航播报设为优先任务，通风和音乐在后台执行，完成后合并播报结果。</span><span data-en lang="en-GB">Specified that route guidance should appear before confirmations for other requests. Climate control and music run in the background, followed by a single spoken update.</span></p></div>
+        <div class="try" data-case="priority" role="group" aria-labelledby="case-0"></div>
+      </div>
+<div class="example">
+        <div><h4 id="case-1"><span data-zh>隐含出行意图识别</span><span data-en lang="en-GB">Implicit search intent</span></h4><p><span data-zh>针对用户表达理发需求却未触发地点搜索的问题，核对地图功能定义和语义测试结果，确认问题出在间接表达的识别上。建议将此类表达关联至附近的美容美发类地点搜索。</span><span data-en lang="en-GB">Compared search requirements with language test results. The system recognised explicit salon searches but missed indirect requests. Proposed extending intent recognition to trigger a local salon search for these expressions.</span></p></div>
+        <div class="try" data-case="intent" role="group" aria-labelledby="case-1"></div>
+      </div>
+    </article>
+    <article id="demo">
+      <div class="example">
+        <div>
+          <h3 id="battery-title"><span data-zh>基于车辆电量的目的地推荐</span><span data-en lang="en-GB">Battery-aware destination ranking</span></h3>
+          <p><span data-zh>用户语音查找火锅店时，结合车辆剩余电量调整推荐顺序。两家店评分接近时，电量充足则优先推荐较近的一家，电量偏低则优先推荐可在用餐期间充电的一家，并提示额外行驶距离。</span><span data-en lang="en-GB">When a driver asks for hotpot, battery level helps rank similarly rated restaurants. With enough charge, the closer option comes first. At low charge, the car suggests a restaurant with EV charging and shows the extra distance.</span></p>
+        </div>
+        <div class="try" data-case="battery" role="group" aria-labelledby="battery-title"></div>
+      </div>
+    </article>
+    <article id="routine">
+      <div class="example">
+        <div>
+          <h3 id="routine-title"><span data-zh>基于出行习惯的主动提醒</span><span data-en lang="en-GB">Routine-based trip suggestions</span></h3>
+          <p><span data-zh>根据历史行程识别用户每周五接孩子、买菜再回家的习惯。仅在周五下班时段且车辆位于公司时，主动推荐这条路线。用户可确认导航、跳过买菜或关闭当天提醒。</span><span data-en lang="en-GB">The car learns a Friday routine of school pickup and grocery shopping on the way home. It suggests the route only on Friday evenings at the office. The driver can start navigation, skip the shop or dismiss the suggestion for the day.</span></p>
+        </div>
+        <div class="try" data-case="routine" role="group" aria-labelledby="routine-title"></div>
+      </div>
+    </article></div>
+  </section>
+  <section id="education">
+    <h2><span data-zh>教育经历</span><span lang="en-GB">Education</span></h2>
+    <div><article>
+      <div class="row">
+        <div class="position"><h3><span data-zh>约克大学（英国）</span><span data-en lang="en-GB">University of York, UK</span></h3><span class="role"><span data-zh>人机交互 硕士</span><span data-en lang="en-GB">MSc in Human–Computer Interaction</span></span></div>
+        <div class="date"><span data-zh>2024.09 – 2025.09</span><span data-en lang="en-GB">Sep 2024 – Sep 2025</span></div>
+      </div>
+      <p><span data-zh>完成城市地图 App 交互原型，通过问卷明确导航、兴趣点推荐与活动提示需求，并据用户测试反馈迭代。</span><span data-en lang="en-GB">I built an interactive city map prototype. A survey helped me identify the need for directions, recommendations for places to visit and event alerts. I refined the prototype after user testing.</span></p>
+    </article>
+<article>
+      <div class="row">
+        <div class="position"><h3><span data-zh>广州大学华软软件学院</span><span data-en lang="en-GB">Huaruan Software Institute, Guangzhou University</span></h3><span class="role"><span data-zh>软件工程 本科</span><span data-en lang="en-GB">Bachelor's in Software Engineering</span></span></div>
+        <div class="date"><span data-zh>2020.09 – 2024.06</span><span data-en lang="en-GB">Sep 2020 – Jun 2024</span></div>
+      </div>
+      <p><span data-zh>主导 4 个 AI 产品项目。</span><span data-en lang="en-GB">I led four AI product projects.</span></p>
+    </article></div>
+  </section>
+  <section id="awards">
+    <h2><span data-zh>主要奖项</span><span lang="en-GB">Awards</span></h2>
+    <ul><li><strong><span data-zh>广东省一等奖</span><span data-en lang="en-GB">Guangdong First Prize</span></strong>
+      <span data-zh>第十三届全国大学生“创新、创意及创业”挑战赛</span><span data-en lang="en-GB">13th National Collegiate Innovation, Creativity and Entrepreneurship Challenge</span><span class="date">2023.06</span></li>
+<li><strong><span data-zh>广东省铜奖</span><span data-en lang="en-GB">Guangdong Bronze</span></strong>
+      <span data-zh>第八届中国国际“互联网+”大学生创新创业大赛高教主赛道</span><span data-en lang="en-GB">8th China International Internet+ Innovation and Entrepreneurship Competition, Higher Education Track</span><span class="date">2022.07</span></li>
+<li><strong><span data-zh>广东省二等奖</span><span data-en lang="en-GB">Guangdong Second Prize</span></strong>
+      <span data-zh>第十三届全国大学生“创新、创意及创业”挑战赛</span><span data-en lang="en-GB">13th National Collegiate Innovation, Creativity and Entrepreneurship Challenge</span><span class="date">2023.06</span></li>
+<li><strong><span data-zh>广东省铜奖</span><span data-en lang="en-GB">Guangdong Bronze</span></strong>
+      <span data-zh>第九届中国国际“互联网+”大学生创新创业大赛产业赛道</span><span data-en lang="en-GB">9th China International Internet+ Innovation and Entrepreneurship Competition, Industry Track</span><span class="date">2023.07</span></li></ul>
+  </section>
 </main>
 <footer>
-<div class="footer-name" data-zh="">吴优</div>
-<div class="footer-name" data-en="">WU YOU</div>
-<div class="footer-contact"><a class="contact-link" href="https://wuyou.uk">wuyou.uk</a><a class="contact-link" href="mailto:wyou561@163.com">wyou561@163.com</a><a class="contact-link" href="tel:+8617689790507">17689790507</a></div>
+  <a href="mailto:wyou561@163.com">wyou561@163.com</a>
+  <a href="#top"><span data-zh>回到顶部</span><span data-en>Back to top</span> ↑</a>
 </footer>
 <script>
-    const btn = document.getElementById('langBtn');
-    const body = document.body;
-
-    function setLang(lang) {
-      body.classList.toggle('lang-zh', lang === 'zh');
-      body.classList.toggle('lang-en', lang === 'en');
-      btn.textContent = lang === 'zh' ? 'EN' : '中文';
-      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-      document.title = lang === 'zh' ? '吴优 — 智能座舱 AI 产品经理' : 'Wu You — Digital Cockpit AI Product Manager';
-      try { localStorage.setItem('cv-lang', lang); } catch (_) {}
-    }
-
-    btn.addEventListener('click', () => {
-      setLang(body.classList.contains('lang-zh') ? 'en' : 'zh');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+const root = document.documentElement;
+const languages = document.querySelectorAll('.languages button');
+const chineseTitle = document.title;
+const download = document.querySelector('.download');
+const copies = document.querySelectorAll('.copy');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+function switchLanguage(lang) {
+  root.lang = lang;
+  const english = lang === 'en-GB';
+  document.title = english ? 'Wu You · AI Product Manager, Navigation and Voice' : chineseTitle;
+  download.title = english ? 'Download CV in Chinese (PDF)' : '下载中文简历（PDF）';
+  download.setAttribute('aria-label', download.title);
+  languages.forEach(button => button.setAttribute('aria-pressed', String(button.lang === lang)));
+  copies.forEach(button => {
+    button.title = english ? button.dataset.gb : button.dataset.cn;
+    button.setAttribute('aria-label', button.title);
+    button.nextElementSibling.textContent = '';
+  });
+}
+switchLanguage(root.lang);
+languages.forEach(button => button.addEventListener('click', () => {
+  if (button.lang === root.lang) return;
+  const anchor = window.scrollY > 0 && [...document.querySelectorAll('main .row, main li, main p, .example')]
+    .find(node => node.getClientRects().length && node.getBoundingClientRect().bottom > 0);
+  const top = anchor && anchor.getBoundingClientRect().top;
+  switchLanguage(button.lang);
+  if (anchor) window.scrollBy({top:anchor.getBoundingClientRect().top - top, behavior:'instant'});
+  if (!reducedMotion.matches) {
+    document.querySelectorAll('.profile,main').forEach(node => {
+      node.animate([{opacity:.55}, {opacity:1}], {duration:180, easing:'ease-out'});
     });
-
-    let saved; try { saved = localStorage.getItem('cv-lang'); } catch (_) {}
-    if (saved === 'en' || saved === 'zh') setLang(saved);
-    else setLang('zh');
-
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach((e, i) => {
-        if (e.isIntersecting) {
-          setTimeout(() => e.target.classList.add('visible'), i * 80);
-          observer.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-  </script>
+  }
+  const lang = button.lang.slice(0, 2);
+  try { localStorage.setItem('cv-lang', lang) } catch {}
+  const url = new URL(location.href);
+  if (url.searchParams.has('lang')) {
+    url.searchParams.set('lang', lang);
+    history.replaceState(history.state, '', url);
+  }
+}));
+copies.forEach(button => {
+  let timer;
+  const status = button.nextElementSibling;
+  button.addEventListener('click', async () => {
+    const english = root.lang === 'en-GB';
+    try {
+      await navigator.clipboard.writeText(button.dataset.value);
+      status.textContent = english ? 'Copied' : '已复制';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(button.previousElementSibling);
+      const selection = getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = english ? 'Select Copy to finish' : '已选中，请手动复制';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { status.textContent = '' }, 1800);
+  });
+});
+</script>
+<script src="./drive/cockpit.js"></script>
+<script src="./drive/cases.js"></script>
 </body>
 </html>

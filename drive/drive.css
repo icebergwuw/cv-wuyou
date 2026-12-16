@@ -1,0 +1,49 @@
+*{box-sizing:border-box}
+body{margin:0 auto;padding:0 0 28px;width:min(93%,1120px,max(690px,calc((100dvh - 240px)*1.77778)));color:#18202a;background:#f5f5f2;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+a,button,select,summary,input{color:inherit;cursor:pointer;font:inherit}
+button{border:none;background:none;padding:7px 10px;border-radius:7px}
+button:hover,summary:hover,a:hover{color:#165acb}
+header,.bar,nav,#context,#context label{display:flex;align-items:center}
+header{justify-content:space-between;min-height:58px;border-bottom:1px solid #19222e25;color:#49515d;font-size:14px}
+header a{text-decoration:none}
+#lang,#reset{padding-right:0}
+.credit{font-size:13px}
+.bar{gap:18px 16px;margin:17px 0;flex-wrap:wrap}
+h1{font-size:clamp(19px,2vw,24px);line-height:1.3;margin:0 auto 0 0;letter-spacing:-.02em;font-weight:600}
+nav{background:#2134510e;border-radius:9px;padding:3px;font-size:14px}
+nav [aria-pressed=true]{background:white;color:#164fac;box-shadow:0 1px 4px #19222e1a}
+#reset{font-size:14px}
+.standalone .mode-pair{gap:4px}
+#soc{accent-color:#1c60d5;margin:0 10px;width:clamp(80px,22cqw,260px)}
+#context{gap:16px;padding:1px 3px}
+#context label{gap:6px}
+select{background:white;border:0;border-radius:6px;padding:5px}
+details{font-size:14px;color:#556271;padding-top:10px;border-top:1px solid #19222e25}
+summary{width:fit-content}
+p{margin:6px 0 0;max-width:52em}
+@media(max-width:870px){
+  .bar{gap:10px;margin:14px 0}
+  h1{flex-basis:100%}
+  #reset{margin-left:auto}
+  header{min-height:50px}
+  .credit{font-size:12px}
+  .standalone .demo-controls:has(#context){flex-wrap:wrap}
+  .standalone .mode-pair:has(#context){order:-1;flex-basis:100%;justify-content:center;margin-bottom:4px}
+  #context{gap:8px}
+}
+@media(max-width:550px){
+  nav button{font-size:13px;padding:7px}
+  .standalone .mode-pair button{padding-inline:5px}
+  #soc{width:19cqw;margin:0 4px}
+  .standalone .car-caption{min-height:4.5em}
+  .credit{display:none}
+  #context label{gap:3px}
+}
+@media(max-width:360px){
+  nav button{font-size:12px;padding:6px 5px}
+  #context{gap:4px}
+}
+@media(orientation:landscape) and (max-height:520px){
+  header,.bar{margin:0;min-height:40px}
+  body{width:min(96%,max(520px,calc((100dvh - 110px)*1.7778)))}
+}

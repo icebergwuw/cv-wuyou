@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f5f2">
+<title>基于车辆电量的目的地推荐 · 吴优</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="drive.css">
+<link rel="stylesheet" href="cockpit.css">
+<script defer src="cockpit.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <a id="back" href="../index-preview.html#demo"><span aria-hidden="true">←</span> <span data-copy="back">返回简历</span></a>
+  <span class="credit" data-copy="credit">吴优 · 出行交互设计</span>
+  <button id="lang" lang="en">English</button>
+</header>
+<main>
+  <div class="bar">
+    <h1 id="scene-title">基于车辆电量的目的地推荐</h1>
+    <nav>
+      <button id="food" aria-pressed="true" data-copy="food">语音找餐厅</button>
+      <button id="routine" aria-pressed="false" data-copy="routine">周五主动提醒</button>
+    </nav>
+    <button id="reset"><span aria-hidden="true">↺</span> <span data-copy="reset">重置</span></button>
+  </div>
+  <div id="sim" class="standalone" aria-labelledby="scene-title" role="group"></div>
+  <details><summary data-copy="rules">推荐依据</summary><p id="rule"></p></details>
+</main>
+</body>
+</html>

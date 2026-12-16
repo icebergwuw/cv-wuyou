@@ -1,0 +1,378 @@
+(() => {
+  const t = (zh,en) => document.documentElement.lang.startsWith('en') ? en : zh;
+  const glyphs = {
+    expand:'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+    close:'M5 5l14 14M5 19L19 5',
+    play:'M6 4l13 8-13 8Z', stop:'M5 5h14v14H5Z',
+    sound:'M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q6 7 0 14',
+    mute:'M3 9h4l5-5v16l-5-5H3ZM16 10l5 5m-5 0 5-5',
+    undo:'M4 5v6h6M4 11a8.5 8.5 0 1 1 2 7',
+    home:'M3 11l9-8 9 8v9H3ZM9 20v-7h6v7',
+    car:'M3 16V11l2-2 2-5h10l2 5 2 2v5H3ZM5 16v3m14-3v3M5 9h14m-13 4h2m8 0h2',
+    fan:'M12 10C9 9 6 6 8 4s8-2 8 1l-3 5m1 2c1-3 5-5 6-3s2 8-1 8l-5-4m-2 1c3 1 5 5 3 6s-8 2-8-1l4-5m-1-2c-1 3-5 5-6 3S2 7 5 7l5 4m0 1a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+    music:'M9 17V6l11-2v11M9 10l11-2M9 17a3 2.6 0 1 1-6 0a3 2.6 0 1 1 6 0m11-2a3 2.6 0 1 1-6 0a3 2.6 0 1 1 6 0',
+    wind:'M2 8h11a3 3 0 1 0-3-3M3 12h16a2.5 2.5 0 1 0-2-4M2 16h10a3 3 0 1 1-3 3',
+    bars:'M4 19v-3m5 3v-7m5 7V8m5 11V4',
+    bolt:'M14 2L5 14h6l-1 8 9-13h-6Z',
+    pin:'M12 22Q4 14 4 10a8 8 0 1 1 16 0q0 4-8 12M9 10a3 3 0 1 1 6 0a3 3 0 1 1-6 0',
+    arrow:'M3 10L21 3l-7 18-3-8Z',
+    turn:'M18 21v-9q0-5-5-5H4m5-5-5 5 5 5',
+    grid:'M4 4h6v6H4Zm10 0h6v6h-6ZM4 14h6v6H4Zm10 0h6v6h-6Z',
+    seat:'M6 3v4l2 8q0 2 3 2h8v3H9q-3 0-4-3L3 4Zm6 8q-2-2 0-4m4 4q-2-2 0-4m4 4q-2-2 0-4',
+    wifi:'M2 9q10-9 20 0M5 13q7-6 14 0m-11 4q4-4 8 0m-4 3h.1',
+    mic:'M9 6a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0ZM5 11a7 7 0 1 0 14 0M12 18v3',
+    audio:'M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4'
+  };
+  function icon(name) {
+    const fill = ['play','stop','arrow','bolt'].includes(name) ? 'currentColor' : 'none';
+    return `<svg class="ci" aria-hidden="true" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[name]}"/></svg>`;
+  }
+  const trunk = 'M201 496L286 472Q295 470 293 461L271 371Q269 361 279 359L367 335Q378 332 375 321L367 290';
+  const routes = [trunk+'L346 202Q344 193 334 196L310 202',trunk+'Q365 280 375 277L564 228L628 211'];
+  const viaShop = 'L628 211L724 303L759 315Q768 318 769 327L781 478Q781 484 773 486L661 522L519 555';
+  const direct = 'L378 332L395 331Q409 330 429 345L549 435L519 555';
+  const labels = [
+    [9,35,'南山公园','Park','park'],[41,20,'江北区','Jiangbei'],[66,60,'滨江路','Riverside Rd','angle'],
+    [75,50,'嘉 陵 江','Jialing River','river'],[43,73,'北城路','Beicheng Rd','road'],
+    [21,17,'新城大道','Xincheng Ave'],[56,79,'观音桥','Guanyinqiao'],[13,67,'建新西路','Jianxin Rd','road'],
+    [85,28,'滨江公园','River Park','park'],[86,65,'渝中区','Yuzhong'],[31,52,'华新街','Huaxin'],
+    [57,33,'北滨一路','Beibin Rd','road'],[12,54,'大石坝','Dashiba'],[70,15,'石门大桥','Shimen Bridge']
+  ];
+  let active = null;
+  const synth = window.speechSynthesis;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const paths = [[38.75,31.56],[78.5,32.97],[64.88,86.72]];
+
+  function create(root,scene,options={}) {
+    const compact = !options.standalone;
+    const player = document.createElement('div');
+    player.className='voice-player';
+    root.append(player);
+    const isFood = scene==='battery', isTasks = scene==='priority', isRoutine = scene==='routine';
+    let variant = isTasks ? 1 : 0;
+    let soc = isFood ? options.soc || 15 : 73;
+    let state, sound = false, timer, running = false, skipped = false;
+    let time='fri', place='office', ignored=false;
+    const foodIndex = () => soc<=20 ? 1 : 0;
+    const ready = () => time==='fri' && place==='office' && !ignored;
+    const query = () => isTasks ? t('车里很闷，放点轻音乐，导航去解放碑','It’s stuffy. Play soft music and take me to Jiefangbei')
+      : isFood ? t('我想吃火锅','I’d like hotpot')
+      : isRoutine ? t('下班行程建议','After-work suggestion')
+      : variant ? t('找家理发店','Find a salon') : t('头发长了','My hair’s getting long');
+    function places() {
+      if (isRoutine) return [t('江北小学','School'),t('滨江生鲜','Market'),t('家','Home')];
+      if (isTasks) return ['',t('解放碑','Jiefangbei')];
+      return isFood ? [t('山城老火锅','Hill Hotpot'),t('江畔火锅','River Hotpot')] : [t('巷口理发店','Lane Cuts'),t('江北发艺','North Salon')];
+    }
+    function shell() {
+      player.innerHTML = `<div class="car-screen">
+        <div class="car-map">
+          ${labels.map(([x,y,zh,en,cls=''])=>`<span class="${cls}" style="left:${x}%;top:${y}%">${t(zh,en)}</span>`).join('')}
+          <svg class="car-route" aria-hidden="true" viewBox="0 0 800 640" preserveAspectRatio="none">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path stroke="white" stroke-width="14"/><path stroke="#1364f2" stroke-width="8"/>
+            </g>
+          </svg>
+          <div class="car-position"></div><div class="car-pins"></div>
+          <div class="car-north">N<span></span></div>
+          <div class="car-scale">200 m</div>
+        </div>
+        <div class="car-hud"></div>
+        <div class="car-voice" aria-hidden="true"><i class="orb"></i><span></span></div>
+        <div class="car-layer"></div><div class="car-dock"></div>
+      </div>
+      <div class="demo-controls">
+        <button data-op="play"></button>
+        <div class="mode-pair"></div>
+        <button data-op="sound"></button>
+        ${compact ? '<button data-op="expand"></button>' : ''}
+      </div>
+      <div class="car-caption" role="status"><span></span></div>`;
+      const modes = isTasks ? [t('按语序','As spoken'),t('导航优先','Route first')] :
+        isFood ? ['15%','80%'] : [t('头发长了','Indirect'),t('找理发店','Direct')];
+      if (!isRoutine) get('.mode-pair').innerHTML = modes.map((label,i)=>`<button data-op="mode" data-variant="${i}">${label}</button>`).join('');
+      if (isFood) {
+        const slider=document.createElement('input');
+        Object.assign(slider,{id:'soc',type:'range',min:5,max:100,step:1});
+        slider.setAttribute('aria-label',t('剩余电量','Battery level'));
+        slider.oninput=()=>charge(Number(slider.value));
+        get('.mode-pair').prepend(slider);
+      }
+      if (isRoutine) {
+        get('.mode-pair').innerHTML=`<div id="context">
+          <label><span>${t('时间','Time')}</span><select id="time" aria-label="${t('时间','Time')}">
+            <option value="fri">${t('周五 17:30','Fri 17:30')}</option>
+            <option value="thu">${t('周四 17:30','Thu 17:30')}</option>
+            <option value="morning">${t('周五 09:00','Fri 09:00')}</option>
+          </select></label>
+          <label><span>${t('位置','Location')}</span><select id="place" aria-label="${t('位置','Location')}">
+            <option value="office">${t('公司','Office')}</option>
+            <option value="away">${t('其他地点','Elsewhere')}</option>
+          </select></label>
+        </div>`;
+        get('#time').onchange=get('#place').onchange=()=>api.setContext(get('#time').value,get('#place').value);
+      }
+      get('[data-op=sound]').disabled=!synth;
+      tools();
+    }
+    function get(css) {return player.querySelector(css)}
+    function tools() {
+      const button = (op,image,label,visible=false) => {
+        const el=get('[data-op='+op+']');
+        if (!el) return;
+        el.title=label;
+        el.setAttribute('aria-label',label);
+        el.innerHTML=icon(image)+(visible ? '<span>'+label+'</span>' : '');
+      };
+      button('play',running?'stop':'play',running?t('停止','Stop'):t('播放演示','Play'),true);
+      button('sound',sound?'sound':'mute',sound?t('关闭语音播报','Mute voice'):t('开启语音播报','Enable speech'));
+      get('[data-op=sound]').setAttribute('aria-pressed',sound);
+      button('expand','expand',t('放大演示','Expand demo'));
+      get('.mode-pair').querySelectorAll('button[data-variant]').forEach((btn,i)=>{
+        btn.setAttribute('aria-pressed',isFood ? [15,80][i]===soc : i===variant);
+      });
+      if (isFood) {
+        const slider=get('#soc');
+        slider.value=soc;
+        slider.setAttribute('aria-valuetext',soc+'%');
+        options.onCharge?.(soc);
+      }
+      if (isRoutine) {
+        get('#time').value=time;
+        get('#place').value=place;
+        if (ignored && compact) button('play','undo',t('重置','Reset'),true);
+      }
+    }
+
+    function hud() {
+      const moving = state.route != null;
+      const hour = isRoutine ? (time==='morning'?'09:00':'17:30') : '18:26';
+      get('.car-hud').innerHTML=`<div><strong>${moving?'32':'0'}</strong><small>km/h</small><b>${moving?'D':'P'}</b><i>READY</i></div>
+        <div>${icon('bars')}${icon('wifi')}<span class="gauge ${soc<=20?'low':''}" style="--soc:${soc}%"></span>${soc}% <b>${hour}</b></div>`;
+    }
+    function dock() {
+      const on = state.music, air = state.air;
+      get('.car-dock').innerHTML = `<div>${icon('home')}</div>
+        <div class="now-playing ${on?'enabled':''}"><span>${icon('music')}</span>${on?t('轻音乐','Soft piano'):t('音乐','Music')}${on?'<i></i><i></i><i></i>':''}</div>
+        <div class="climate ${air?'enabled':''}">${icon('car')}${icon('grid')}<span>‹ &nbsp;22.5°&nbsp; ›</span>${icon('fan')}${icon('wind')}${icon('seat')}</div>
+        <div>${icon('mic')}${icon('sound')}</div>`;
+    }
+    function drawRoute() {
+      const r = state.route;
+      const path = r == null ? '' : isRoutine ? routes[0]+'L344 193L365 280'+(skipped?direct:viaShop) : routes[r];
+      const line = get('.car-route');
+      if (line.dataset.path===path) return;
+      line.dataset.path=path;
+      line.querySelectorAll('path').forEach(el=>el.setAttribute('d',path));
+      line.classList.remove('tracing');
+      if (path) { line.getBoundingClientRect();line.classList.add('tracing') }
+      const stops = isRoutine ? skipped?[0,2]:[0,1,2] : [r];
+      get('.car-pins').innerHTML = path ? stops.map(i=>`<span style="left:${paths[i][0]}%;top:${paths[i][1]}%">${places()[i]}</span>`).join('') : '';
+    }
+    function voice(phrase,phase) {
+      const box=get('.car-voice');
+      box.dataset.phase=phase;
+      box.hidden=!phrase;
+      box.title=phrase;
+      box.classList.toggle('long-query',phrase.length>36);
+      box.lastChild.textContent=phrase;
+      box.lastChild.classList.toggle('rolling',box.lastChild.scrollWidth>box.lastChild.clientWidth);
+      box.lastChild.scrollLeft=box.lastChild.scrollWidth;
+    }
+    function say(message) {
+      if (!sound || !message || !synth) return;
+      if (active && active!==api) active.stop();
+      active=api;
+      synth.cancel();
+      const utterance=new SpeechSynthesisUtterance(message);
+      utterance.lang=t('zh-CN','en-GB');
+      utterance.rate=1.08;
+      synth.speak(utterance);
+    }
+    function card(title,body) {
+      return `<div class="voice-sheet"><div class="sheet-head"><b>${title}</b><button data-op="dismiss" aria-label="${t('关闭','Close')}">${icon('close')}</button></div>${body}</div>`;
+    }
+    function suggestions() {
+      const names=places();
+      const data=isFood ? [
+        ['4.9','3.2 km',t('无充电桩','No charger')],
+        ['4.8','3.6 km',t('停车场可充电','EV parking')]
+      ] : [['4.8','380 m',t('建新西路','Jianxin Rd')],['4.7','650 m',t('北城路','Beicheng Rd')]];
+      const order=isFood && foodIndex()===1 ? [1,0] : [0,1];
+      const rows=order.map((i,j)=>{
+        const [rating,distance,note]=data[i];
+        return `<button class="poi" data-op="choose" data-index="${i}">
+          <span class="poi-id">${j+1}</span><span class="poi-body">
+            <b>${names[i]} ${!j && isFood ? '<em>'+t('推荐','Top pick')+'</em>':''}</b>
+            <small>${rating} ★ · ${distance} · ${i && isFood?icon('bolt'):''}${note}</small>
+          </span>${icon('arrow')}</button>`;
+      }).join('');
+      return card(isFood?t('附近的火锅店','Nearby hotpot'):t('附近的理发店','Nearby salons'),rows);
+    }
+    function sheet() {
+      if (state.view==='ask') return card(t('要看看附近的理发店吗？','Find a salon nearby?'),
+        `<div class="sheet-actions"><button data-op="show">${t('看看附近','Show places')}</button><button data-op="dismiss">${t('不用了','No thanks')}</button></div>`);
+      if (state.view==='list') return suggestions();
+      if (state.view==='plan') return card(t('今天也先去接孩子吗？','School run today?'),
+        `<div class="plan">${t('江北小学','School')} → ${skipped?'':t('滨江生鲜','Market')+' → '}${t('家','Home')}</div>
+        <div class="sheet-actions"><button data-op="choose" data-index="0">${t('开始导航','Start route')}</button>
+        <button data-op="skip">${skipped?t('加回买菜','Add shop'):t('跳过买菜','Skip shop')}</button>
+        <button data-op="dismiss">${t('今天不用','Not today')}</button></div>`);
+      if (state.route != null) {
+        const dist = isRoutine ? skipped?'6.4':'8.2' : isTasks?'4.2':isFood?['3.2','3.6'][state.route]:['0.38','0.65'][state.route];
+        const minutes=isRoutine?skipped?18:25:isTasks?12:isFood?state.route?11:9:state.route?4:2;
+        return `<div class="guidance">
+          <div>${icon('turn')}<strong>${isTasks?'320':'180'}<small> m</small></strong></div>
+          <b>${t('左转进入北城路','Left onto Beicheng Rd')}</b>
+          <div class="eta">${dist} km · ${minutes} ${t('分钟','min')}</div>
+          <button data-op="back">${icon('undo')}${isTasks?t('结束导航','End route'):t('重新选择','Change')}</button></div>`;
+      }
+      return '';
+    }
+    function render(message='',phrase=query(),phase='reply',speak=false) {
+      hud();dock();drawRoute();voice(phrase,phase);
+      get('.car-layer').innerHTML=sheet();
+      get('.car-caption span').textContent=message;
+      if (speak) say(message);
+    }
+    function navigate(i) {
+      state.view='nav';state.route=i;
+      const dest=places()[i];
+      render(t('正在前往'+dest+'。','Heading to '+dest+'.'),'', 'reply', true);
+    }
+    function finish(speak=false) {
+      running=false;state={};tools();
+      let message;
+      if (isTasks) {
+        state={air:true,music:true,route:1};
+        message=variant ? t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')
+          : t('已开启通风。已播放轻音乐。开始导航到解放碑。','Ventilation on. Playing music. Starting navigation to Jiefangbei.');
+      } else if (isRoutine) {
+        if (!ready()) {
+          message=ignored?t('今天不再提醒。','Muted for today.'):place!=='office'?t('未在公司，不触发下班提醒。','Away from the office. No trip suggested.'):t('当前不是周五下班时段。','Outside the Friday commute.');
+          render(message,'');return;
+        }
+        state.view='plan';
+        message=skipped?t('接到孩子后直接回家。','Go straight home after pickup.'):t('过去三个周五，你都从公司出发，接孩子、买菜再回家。今天也这样走吗？','For the last three Fridays you picked up your child and bought groceries on the way home. Same plan today?');
+      } else if (!isFood && !variant) {
+        state.view='ask';
+        message=t('要看看附近的理发店吗？','Would you like to see nearby salons?');
+      } else {
+        state.view='list';
+        message=isFood ? foodIndex() ? t('电量偏低，推荐江畔火锅。多开四百米，吃饭时可以充电。','Battery low. River Hotpot is 400 metres further, with charging while you eat.')
+          :t('推荐山城老火锅，近四百米，评分也更高。','Hill Hotpot is 400 metres closer and rated higher.')
+          :t('找到两家理发店，想去哪一家？','I found two salons. Which one would you like?');
+      }
+      render(message,query(),'reply',speak);
+    }
+    function stop() {
+      clearTimeout(timer);
+      if (active===api) {synth?.cancel();active=null}
+      if (running) {
+        running=false;state={};render(t('演示已停止','Playback stopped'),'');tools();
+      }
+    }
+    function play() {
+      if (active) active.stop();
+      active=api;running=true;tools();state={};
+      const input=query();
+      const next=(fn,ms)=>{timer=setTimeout(fn,ms)};
+      const steps = variant
+        ? [[{route:1},t('前方三百二十米左转。','Turn left in 320 metres.')],[{air:true,music:true},t('已为你导航到解放碑，通风和轻音乐已开启。','Heading to Jiefangbei. Air and music are on.')]]
+        : [[{air:true},t('已开启通风。','Ventilation on.')],[{music:true},t('已播放轻音乐。','Playing music.')],[{route:1},t('开始导航到解放碑。','Heading to Jiefangbei.')]];
+      function act() {
+        if (!isTasks) return finish(true);
+        const [change,response]=steps.shift();
+        Object.assign(state,change);
+        render(response,input,'reply',true);
+        if (steps.length) next(act,sound ? 2600 : 1250);
+        else next(()=>finish(false),1800);
+      }
+      if (isRoutine) {
+        render(t('检查时间、位置与历史行程…','Checking time, location and recent trips…'),'');
+        next(act,850);return;
+      }
+      const listening=t('聆听中…','Listening…');
+      render(listening,listening,'listening');
+      let count=0;
+      function type() {
+        count=motion.matches?input.length:count+1;
+        voice(input.slice(0,count),'listening');
+        get('.car-caption span').textContent=input.slice(0,count);
+        if(count<input.length) return next(type,Math.min(120,1750/input.length));
+        next(()=>{
+          voice(input,'thinking');
+          get('.car-caption span').textContent=t('正在理解指令…','Processing request…');
+          next(act,600);
+        },410);
+      }
+      next(type,680);
+    }
+    function charge(value) {
+      stop();soc=value;finish();
+    }
+    player.addEventListener('click',event=>{
+      const button=event.target.closest('button[data-op]');
+      if (!button) return;
+      const op=button.dataset.op;
+      if (op==='expand') return expand();
+      if (op==='sound') {
+        sound=!sound;
+        if (sound) say(get('.car-caption span').textContent);
+        else if (active===api) synth?.cancel();
+        tools();return;
+      }
+      if (op==='play' && compact && ignored) return api.reset();
+      if (op==='play') return running?stop():play();
+      stop();
+      if (op==='mode') {
+        variant=Number(button.dataset.variant);
+        if (isFood) soc=[15,80][variant];
+        if(isTasks) play(); else finish(true);
+      } else if(op==='show'){
+        state.view='list';
+        render(t('找到了两家附近的理发店。','I found two salons nearby.'),t('看看附近','Show nearby'),'reply',true);
+      } else if(op==='choose') navigate(Number(button.dataset.index));
+      else if(op==='dismiss'){
+        ignored=isRoutine;
+        tools();
+        state={};
+        render(isRoutine?t('今天不再提醒。','Muted for today.'):t('已取消，保持当前行程。','Cancelled. Staying on the current route.'),'','reply',true);
+      } else if(op==='skip') { skipped=!skipped;finish(true) }
+      else if(op==='back') {
+        if (isTasks) {state={};render(t('导航已结束。','Route ended.'),'')}
+        else if(!isFood&&!isRoutine){state={view:'list'};render(t('请选择目的地。','Choose a destination.'))}
+        else finish();
+      }
+      if (!button.isConnected) (get('.car-layer button:not([data-op=dismiss])') || get('[data-op=play]')).focus({preventScroll:true});
+    });
+    function expand() {
+      const dialog=document.createElement('dialog');
+      dialog.className='cockpit-modal';
+      const title=document.getElementById(root.getAttribute('aria-labelledby'))?.innerText||query();
+      dialog.setAttribute('aria-label',title);
+      dialog.innerHTML=`<div class="modal-top"><b></b><button autofocus aria-label="${t('关闭','Close')}">${icon('close')}</button></div>`;
+      dialog.querySelector('b').textContent=title;
+      root.style.minHeight=root.offsetHeight+'px';
+      document.body.append(dialog);
+      dialog.append(player);
+      dialog.querySelector('.modal-top button').onclick=()=>dialog.close();
+      dialog.onclick=e=>{if(e.target===dialog) dialog.close()};
+      dialog.onclose=()=>{
+        root.append(player);root.style.minHeight='';
+        dialog.remove();get('[data-op=expand]').focus({preventScroll:true});
+      };
+      dialog.showModal();
+    }
+    const api = {
+      stop, charge,
+      setContext(day,where){stop();time=day;place=where;skipped=false;finish()},
+      reset(){stop();ignored=skipped=false;time='fri';place='office';variant=isTasks?1:0;if(isFood)soc=15;finish()},
+      refresh(){stop();shell();finish()},
+      destroy(){stop();player.remove()}
+    };
+    shell();finish();
+    return api;
+  }
+  window.Cockpit={create};
+})();
