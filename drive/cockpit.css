@@ -61,9 +61,24 @@
 .voice-sheet{position:relative;width:49%;padding:1.3cqw 2cqw 1.2cqw;border-radius:1.95cqw;font-size:2.18cqw}
 .voice-sheet:before{content:"";position:absolute;inset:-.15cqw;border-radius:inherit;padding:.19cqw;background:linear-gradient(130deg,#87ffd5 0%,#81dfff 32%,#b399ff70 59%,#67ffe5 100%);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
 .sheet-head{justify-content:space-between;gap:1cqw;font-size:1.98cqw;padding-bottom:.85cqw}
-.sheet-head b{font-weight:500}
+.sheet-head b{font-weight:500;display:flex;align-items:center;gap:1cqw}
+.sheet-head .orb{width:3.3cqw;height:3.3cqw}
 .sheet-head button{background:#ffffff21;border-radius:50%;width:3.45cqw;height:3.45cqw;flex:none}
 .sheet-head button .ci{width:2cqw}
+.car-tts{position:absolute;bottom:14.7%;justify-self:center;width:max-content;max-width:91%;display:flex;align-items:center;gap:1.15cqw;padding:1.05cqw 2cqw;border-radius:3cqw;background:linear-gradient(110deg,#1c3448f5,#233448eb);box-shadow:0 .3cqw 1.4cqw #10223736,inset 0 0 0 .12cqw #aeefff85;backdrop-filter:blur(1.3cqw);-webkit-backdrop-filter:blur(1.3cqw);font-size:1.98cqw;line-height:1.35;color:white;text-wrap:pretty}
+.car-tts>.ci{width:2.7cqw;height:2.7cqw;color:#85e7ff}
+.car-tts.with-choices{bottom:28%;padding:.7cqw .75cqw .7cqw 2cqw;gap:1.5cqw}
+.car-tts .sheet-actions{flex:none;margin:0;gap:.7cqw}
+.car-tts .sheet-actions button{white-space:nowrap;flex:auto;font-size:1.88cqw;padding:.88cqw 1.7cqw}
+.car-layer:has(.car-tts)>.voice-sheet{margin-bottom:7cqw}
+.car-layer .car-tts{inset-inline:0;margin-inline:auto;text-align:center}
+.car-layer:has(.guidance) .car-tts{bottom:27%;max-width:79%}
+.car-layer:has(.voice-sheet) .car-tts{bottom:14.4%;max-width:75%;border-radius:2.6cqw}
+.car-screen:has(.voice-sheet) .car-map{transform:scale(1.26);transform-origin:94% 100%}
+.car-screen:has(.voice-sheet) .car-north{top:33%}
+.car-screen:has(.voice-sheet) .car-scale{bottom:13.2%}
+.car-layer .car-tts:only-child:not(.with-choices){bottom:28%}
+.voice-player.is-paused .orb,.voice-player.is-paused .car-route path{animation-play-state:paused!important}
 .voice-sheet .poi{width:100%;border-top:1px solid #ffffff26;padding:1.25cqw .25cqw;gap:1.2cqw;text-align:left}
 .voice-sheet .poi:hover,.guidance button:hover,.sheet-head button:hover{background-color:#ffffff32}
 .voice-sheet button:active,.guidance button:active{filter:brightness(.82)}
@@ -93,13 +108,20 @@
 .demo-controls button,.modal-top button{min-width:34px;min-height:34px;border-radius:7px;padding:4px 6px;white-space:nowrap}
 .demo-controls [data-op=play]{font-weight:550;color:var(--active);margin-right:auto}
 .demo-controls [data-op=play] svg{width:1em}
+.demo-controls [data-op=play] .current-stage{display:inline;font-size:13px}
+.voice-player[data-stage-name=Before] [data-op=play]{color:#4e5864}
+.voice-player[data-stage-name] [data-op=play]{font-weight:600;gap:4px}
+.voice-player[data-stage-name] [data-op=play] svg{stroke-width:3}
 .demo-controls [data-op=sound][aria-pressed=true]{color:var(--active)}
 .demo-controls button:hover,.modal-top button:hover{background:#8197b31c}
 .mode-pair{background:#25374d0d;padding:3px;border-radius:8px}
 .mode-pair button{min-height:29px;padding:4px 11px;font-weight:500}
 .mode-pair button[aria-pressed=true]{background:#fff;color:var(--active);box-shadow:0 1px 3px #12223920}
-.car-caption{min-height:2.8em;color:#535c66;font-size:13px;line-height:1.5;text-wrap:pretty}
-.car-caption span:before{content:"";display:inline-block;width:3px;height:.85em;background:var(--active);border-radius:2px;margin-right:.55em;vertical-align:-.04em}
+.car-caption{min-height:3.2em;color:#465260;font-size:13px;line-height:1.5;text-wrap:pretty}
+.car-caption>div{display:grid;grid-template-columns:4.5em 1fr;gap:.5em}
+.car-caption b{font-weight:550;color:#626973}
+.car-caption [data-role=assistant] b{color:var(--active)}
+.car-caption .driver-line:not([hidden])+.reply-line{margin-top:.2em}
 .cockpit-modal{box-sizing:border-box;color:#1b2531;background:#f5f6f6;border:0;padding:0 18px 10px;border-radius:18px;width:min(1140px,97vw,calc((100dvh - 150px)*1.7778 + 36px));max-width:98vw;max-height:98dvh;overflow:auto;margin:auto}
 .cockpit-modal::backdrop{background:#0c1725bb;backdrop-filter:blur(7px)}
 html:has(.cockpit-modal[open]){overflow:hidden}
@@ -111,6 +133,13 @@ html:has(.cockpit-modal[open]){overflow:hidden}
   .sheet-head,.poi-body b{font-size:2.9cqw}
   .sheet-head button{width:4.8cqw;height:4.8cqw}
   .sheet-head button .ci{width:3cqw}
+  .sheet-head .orb{width:4.3cqw;height:4.3cqw}
+  .car-tts{font-size:2.45cqw}
+  .car-layer:has(.voice-sheet) .car-tts{font-size:2.35cqw}
+  .car-tts>.ci{width:3.3cqw;height:3.3cqw}
+  .car-tts .sheet-actions button{font-size:2.38cqw;padding:1.35cqw 2cqw}
+  .car-tts.with-choices{border-radius:4cqw}
+  .car-layer:has(.car-tts)>.voice-sheet{margin-bottom:8.8cqw}
   .poi-body small,.poi em{font-size:2.2cqw}
   .poi-id{width:4.5cqw;line-height:4.5cqw}
   .sheet-actions button{font-size:2.46cqw;padding:1.55cqw 0}
@@ -148,7 +177,7 @@ html:has(.cockpit-modal[open]){overflow:hidden}
   .now-playing i:nth-of-type(2){animation-delay:-.22s}
   .now-playing i:last-child{animation-delay:-.43s}
   .climate.enabled .ci:nth-last-child(3){animation:air 3s linear infinite}
-  .voice-sheet{animation:sheet-in .25s ease-out}
+  .voice-sheet,.car-tts{animation:sheet-in .25s ease-out}
   @keyframes sheet-in{from{opacity:0;transform:translateY(1cqw) scale(.98)}}
   @keyframes car-path{from{stroke-dasharray:0 1800}to{stroke-dasharray:1800 0}}
   @keyframes levels{from{transform:scaleY(.45)}to{transform:scaleY(1.5)}}
