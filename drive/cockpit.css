@@ -67,17 +67,14 @@
 .sheet-head button .ci{width:2cqw}
 .car-tts{position:absolute;bottom:14.7%;justify-self:center;width:max-content;max-width:91%;display:flex;align-items:center;gap:1.15cqw;padding:1.05cqw 2cqw;border-radius:3cqw;background:linear-gradient(110deg,#1c3448f5,#233448eb);box-shadow:0 .3cqw 1.4cqw #10223736,inset 0 0 0 .12cqw #aeefff85;backdrop-filter:blur(1.3cqw);-webkit-backdrop-filter:blur(1.3cqw);font-size:1.98cqw;line-height:1.35;color:white;text-wrap:pretty}
 .car-tts>.ci{width:2.7cqw;height:2.7cqw;color:#85e7ff}
-.car-tts.with-choices{bottom:28%;padding:.7cqw .75cqw .7cqw 2cqw;gap:1.5cqw}
-.car-tts .sheet-actions{flex:none;margin:0;gap:.7cqw}
-.car-tts .sheet-actions button{white-space:nowrap;flex:auto;font-size:1.88cqw;padding:.88cqw 1.7cqw}
 .car-layer:has(.car-tts)>.voice-sheet{margin-bottom:7cqw}
 .car-layer .car-tts{inset-inline:0;margin-inline:auto;text-align:center}
 .car-layer:has(.guidance) .car-tts{bottom:27%;max-width:79%}
 .car-layer:has(.voice-sheet) .car-tts{bottom:14.4%;max-width:75%;border-radius:2.6cqw}
-.car-screen:has(.voice-sheet) .car-map{transform:scale(1.26);transform-origin:94% 100%}
-.car-screen:has(.voice-sheet) .car-north{top:33%}
-.car-screen:has(.voice-sheet) .car-scale{bottom:13.2%}
-.car-layer .car-tts:only-child:not(.with-choices){bottom:28%}
+.car-screen:has(.voice-sheet:not(.salon-stop)) .car-map{transform:scale(1.26);transform-origin:94% 100%}
+.car-screen:has(.voice-sheet:not(.salon-stop)) .car-north{top:33%}
+.car-screen:has(.voice-sheet:not(.salon-stop)) .car-scale{bottom:13.2%}
+.car-layer .car-tts:only-child{bottom:28%}
 .voice-player.is-paused .orb,.voice-player.is-paused .car-route path{animation-play-state:paused!important}
 .voice-sheet .poi{width:100%;border-top:1px solid #ffffff26;padding:1.25cqw .25cqw;gap:1.2cqw;text-align:left}
 .voice-sheet .poi:hover,.guidance button:hover,.sheet-head button:hover{background-color:#ffffff32}
@@ -102,6 +99,15 @@
 .guidance .eta{font-size:1.8cqw;color:#a4eeff;border-top:1px solid #ffffff3d;padding-top:1cqw;margin-top:1cqw}
 .guidance button{font-size:1.75cqw;width:100%;background:#ffffff1c;border-radius:5cqw;padding:.6cqw 0;margin-top:1cqw}
 .guidance button .ci{width:2cqw;height:2cqw}
+.home-guidance .eta .ci{width:2.2cqw;height:2.2cqw}
+.car-layer .salon-stop{position:absolute;left:35%;top:16%;width:46%;padding:1.55cqw 2cqw}
+.salon-stop .sheet-head{font-size:2.85cqw;padding:0}
+.salon-stop .sheet-head b{font-weight:600}
+.salon-stop .sheet-head span{color:#ffe39b;font-size:2.25cqw}
+.salon-stop .stop-detail{font-size:2.2cqw;color:#dbf5ff;margin-top:.75cqw}
+.salon-stop .sheet-actions{margin:1.65cqw 0 0}
+.salon-stop .sheet-actions button{font-size:2.28cqw;padding:1.2cqw 0}
+.car-layer:has(.home-guidance) .car-tts{bottom:29%;max-width:93%;text-wrap:balance}
 .car-layer button:hover{background:#ffffff38;color:white}
 
 .demo-controls{gap:5px;justify-content:space-between;padding:10px 0 5px;font-size:13px}
@@ -137,8 +143,10 @@ html:has(.cockpit-modal[open]){overflow:hidden}
   .car-tts{font-size:2.45cqw}
   .car-layer:has(.voice-sheet) .car-tts{font-size:2.35cqw}
   .car-tts>.ci{width:3.3cqw;height:3.3cqw}
-  .car-tts .sheet-actions button{font-size:2.38cqw;padding:1.35cqw 2cqw}
-  .car-tts.with-choices{border-radius:4cqw}
+  .car-layer .salon-stop{width:49%;left:34%}
+  .salon-stop .sheet-head{font-size:3.15cqw}
+  .salon-stop .sheet-head span,.salon-stop .stop-detail{font-size:2.55cqw}
+  .salon-stop .sheet-actions button{font-size:2.65cqw;padding:1.55cqw 0}
   .car-layer:has(.car-tts)>.voice-sheet{margin-bottom:8.8cqw}
   .poi-body small,.poi em{font-size:2.2cqw}
   .poi-id{width:4.5cqw;line-height:4.5cqw}

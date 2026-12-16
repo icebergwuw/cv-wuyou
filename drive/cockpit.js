@@ -27,9 +27,14 @@
     const fill = ['play','stop','arrow','bolt'].includes(name) ? 'currentColor' : 'none';
     return `<svg class="ci" aria-hidden="true" viewBox="0 0 24 24" fill="${fill}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[name]}"/></svg>`;
   }
-  const trunk = 'M201 496L286 472Q295 470 293 461L271 371Q269 361 279 359L367 335Q378 332 375 321L367 290';
+  const approach = 'M201 496L286 472Q295 470 293 461L271 371';
+  const trunk = approach+'Q269 361 279 359L367 335Q378 332 375 321L367 290';
   const routes = [trunk+'L346 202Q344 193 334 196L310 202',trunk+'Q365 280 375 277L564 228L628 211'];
   const viaShop = 'L628 211L724 303L759 315Q768 318 769 327L781 478Q781 484 773 486L661 522L519 555';
+  // Both routes share the approach, the river crossing and the home destination.
+  const salonDetour = approach+'L228 235Q225 225 235 222L334 196Q344 193 346 203L365 270Q367 279 375 277';
+  const homeLeg = 'L564 228L628 211L724 303';
+  const homeRoute = trunk+'Q365 280 375 277'+homeLeg;
   const labels = [
     [9,35,'南山公园','Park','park'],[41,20,'江北区','Jiangbei'],[66,60,'滨江路','Riverside Rd','angle'],
     [75,50,'嘉 陵 江','Jialing River','river'],[43,73,'北城路','Beicheng Rd','road'],
@@ -51,8 +56,8 @@
     root.append(player);
     const isFood = scene==='battery', isTasks = scene==='priority', isRoutine = scene==='routine';
     const isSalon = scene==='intent';
-    const salonQuestion = () => t('要帮你找附近的理发店吗？','Would you like me to find nearby salons?');
-    const salonResults = () => t('附近有两家理发店，想去哪一家？','I found two salons nearby. Which one would you like?');
+    const salon = () => t('江北发艺','North Salon');
+    const salonQuestion = () => t('回家路上有家江北发艺，评分4.7，多开3分钟。要顺路去吗？','North Salon is rated 4.7 and adds 3 minutes on the way home. Stop there?');
     let variant = isTasks && after ? 1 : 0;
     let soc = isFood ? options.soc || 15 : 73;
     let state, sound = false, timer, running = false, ignored = false;
@@ -65,7 +70,8 @@
     function places() {
       if (isRoutine) return [t('江北小学','School'),t('滨江生鲜','Market'),t('家','Home')];
       if (isTasks) return ['',t('解放碑','Jiefangbei')];
-      return isFood ? [t('山城老火锅','Hill Hotpot'),t('江畔火锅','River Hotpot')] : [t('巷口理发店','Lane Cuts'),t('江北发艺','North Salon')];
+      if (isSalon) return [salon(),t('家','Home')];
+      return [t('山城老火锅','Hill Hotpot'),t('江畔火锅','River Hotpot')];
     }
     function shell() {
       player.innerHTML = `<div class="car-screen">
@@ -167,7 +173,7 @@
     }
 
     function hud() {
-      const moving = state.route != null;
+      const moving = isSalon || state.route != null;
       const hour = isRoutine ? '17:30' : '18:26';
       get('.car-hud').innerHTML=`<div><strong>${moving?'32':'0'}</strong><small>km/h</small><b>${moving?'D':'P'}</b><i>READY</i></div>
         <div>${icon('bars')}${icon('wifi')}<span class="gauge ${soc<=20?'low':''}" style="--soc:${soc}%"></span>${soc}% <b>${hour}</b></div>`;
@@ -181,15 +187,18 @@
     }
     function drawRoute() {
       const r = state.route;
-      const path = r == null ? '' : isRoutine ? routes[0]+'L344 193L365 280'+viaShop : routes[r];
+      const via = state.view==='via';
+      const path = isSalon ? (via ? salonDetour+homeLeg : homeRoute)
+        : r == null ? '' : isRoutine ? routes[0]+'L344 193L365 280'+viaShop : routes[r];
       const line = get('.car-route');
       if (line.dataset.path===path) return;
       line.dataset.path=path;
       line.querySelectorAll('path').forEach(el=>el.setAttribute('d',path));
       line.classList.remove('tracing');
       if (path) { line.getBoundingClientRect();line.classList.add('tracing') }
-      const stops = isRoutine ? [0,1,2] : [r];
-      get('.car-pins').innerHTML = path ? stops.map(i=>`<span style="left:${paths[i][0]}%;top:${paths[i][1]}%">${places()[i]}</span>`).join('') : '';
+      const stops = isSalon ? (via ? [0,1] : [1]) : isRoutine ? [0,1,2] : [r];
+      const points = isSalon ? [[43,30.16],[90.5,47.34]] : paths;
+      get('.car-pins').innerHTML = path ? stops.map(i=>`<span style="left:${points[i][0]}%;top:${points[i][1]}%">${places()[i]}</span>`).join('') : '';
     }
     function voice(phrase,phase) {
       const box=get('.car-voice');
@@ -229,10 +238,10 @@
     }
     function suggestions() {
       const names=places();
-      const data=isFood ? [
+      const data=[
         ['4.9','3.2 km',t('无充电桩','No charger')],
         ['4.8','3.6 km',t('停车场可充电','EV parking')]
-      ] : [['4.8','380 m',t('建新西路','Jianxin Rd')],['4.7','650 m',t('北城路','Beicheng Rd')]];
+      ];
       const order=isFood && foodIndex()===1 ? [1,0] : [0,1];
       const rows=order.map((i,j)=>{
         const [rating,distance,note]=data[i];
@@ -244,7 +253,26 @@
       }).join('');
       return card(isFood?t('附近的火锅店','Nearby hotpot'):t('附近的理发店','Nearby salons'),rows);
     }
+    function homeGuidance() {
+      const via=state.view==='via';
+      const eta=via ? t('回家 · 15 分钟','Home · 15 min') : t('回家 · 12 分钟','Home · 12 min');
+      const guidance=`<div class="guidance home-guidance">
+        <div>${icon('turn')}<strong>180<small> m</small></strong></div>
+        <b>${t('左转进入北城路','Left onto Beicheng Rd')}</b>
+        <div class="eta">${icon('home')}${eta}</div>
+      </div>`;
+      if (state.view!=='ask') return guidance;
+      return guidance+`<div class="voice-sheet salon-stop">
+        <div class="sheet-head"><b>${salon()}</b><span>★ 4.7</span></div>
+        <div class="stop-detail">${t('营业中 · 沿途 · 多开 3 分钟','Open · On the way · +3 min')}</div>
+        <div class="sheet-actions">
+          <button data-op="add-salon">${t('添加途经点','Add stop')}</button>
+          <button data-op="dismiss">${t('不用了','No thanks')}</button>
+        </div>
+      </div>`;
+    }
     function sheet() {
+      if (isSalon) return homeGuidance();
       if (state.view==='manual') {
         const steps=[t('添加江北小学','Add school'),t('添加滨江生鲜','Add market'),t('导航回家','Add home & go')];
         const added=places().slice(0,state.count).join(' → ');
@@ -258,8 +286,8 @@
         <div class="sheet-actions"><button data-op="choose" data-index="0">${t('开始导航','Start route')}</button>
         <button data-op="dismiss">${t('今天不用','Not today')}</button></div>`);
       if (state.route != null) {
-        const dist = isRoutine ? '8.2' : isTasks?'4.2':isFood?['3.2','3.6'][state.route]:['0.38','0.65'][state.route];
-        const minutes=isRoutine?25:isTasks?12:isFood?state.route?11:9:state.route?4:2;
+        const dist = isRoutine ? '8.2' : isTasks?'4.2':['3.2','3.6'][state.route];
+        const minutes=isRoutine?25:isTasks?12:state.route?11:9;
         return `<div class="guidance">
           <div>${icon('turn')}<strong>${isTasks?'320':'180'}<small> m</small></strong></div>
           <b>${t('左转进入北城路','Left onto Beicheng Rd')}</b>
@@ -269,9 +297,7 @@
       return '';
     }
     function bubble(message) {
-      const ask=state.view==='ask';
-      const choices=ask ? `<div class="sheet-actions"><button data-op="show">${t('帮我找找','Find salons')}</button><button data-op="dismiss">${t('不用了','No thanks')}</button></div>` : '';
-      return `<div class="car-tts${ask?' with-choices':''}">${icon('audio')}<span class="${ask?'salon-question':'tts-text'}" aria-hidden="true">${message}</span>${choices}</div>`;
+      return `<div class="car-tts">${icon('audio')}<span class="${state.view==='ask'?'salon-question':'tts-text'}" aria-hidden="true">${message}</span></div>`;
     }
     function render(message,{role='assistant',request='',speak=false,phase='reply'}={}) {
       hud();dock();drawRoute();voice(request,phase);
@@ -285,12 +311,14 @@
       if (speak) speakReply();
     }
     const tripConfirmation = () => t('已开始导航，先去江北小学，再去滨江生鲜，最后回家。','Starting navigation to school, then the market and home.');
+    function addSalon(request='') {
+      state.view='via';
+      render(t('已添加江北发艺为途经点。','North Salon added as a stop on your way home.'),{request,speak:true});
+    }
     function navigate(i,request='') {
       state.view='nav';state.route=i;
       const dest=places()[i];
-      const minutes=i===0?2:4;
       const confirmation=isRoutine ? tripConfirmation()
-        :isSalon ? t('已开始导航，前往'+dest+'，预计'+minutes+'分钟到达。','Navigating to '+dest+'. You’ll arrive in about '+minutes+' minutes.')
         :t('正在前往'+dest+'。','Heading to '+dest+'.');
       render(confirmation,{request,speak:true});
     }
@@ -312,8 +340,8 @@
         }
         state.view='plan';
         message=t('今天也先去接孩子，再买菜回家吗？','Would you like to pick up your child and get groceries on the way home today?');
-      } else if (!isFood && !variant) {
-        if (!after) {
+      } else if (isSalon) {
+        if (!after && !variant) {
           render(t('换个新发型，心情也会不一样。','A new hairstyle can be a nice change.'),{request,speak});
           return;
         }
@@ -321,10 +349,9 @@
         message=salonQuestion();
       } else {
         state.view='list';
-        message=isFood && !after ? t('推荐山城老火锅，距离三点二公里，评分四点九。','Hill Hotpot is 3.2 kilometres away with a rating of 4.9.')
-          :isFood ? foodIndex() ? t('电量偏低，推荐江畔火锅。多开四百米，吃饭时可以充电。','Battery low. River Hotpot is 400 metres further, with charging while you eat.')
-          :t('推荐山城老火锅，近四百米，评分也更高。','Hill Hotpot is 400 metres closer and rated higher.')
-          :salonResults();
+        message=!after ? t('推荐山城老火锅，距离三点二公里，评分四点九。','Hill Hotpot is 3.2 kilometres away with a rating of 4.9.')
+          :foodIndex() ? t('电量偏低，推荐江畔火锅。多开四百米，吃饭时可以充电。','Battery low. River Hotpot is 400 metres further, with charging while you eat.')
+          :t('推荐山城老火锅，近四百米，评分也更高。','Hill Hotpot is 400 metres closer and rated higher.');
       }
       render(message,{request,speak});
     }
@@ -391,9 +418,6 @@
       }
       next(listen,delay);
     }
-    function followUp(request,respond) {
-      afterReply(()=>transcribe(request,()=>respond(request)),2600);
-    }
     function alternate(delay=3000) {
       if (!comparison || motion.matches) {
         running=false;tools();return;
@@ -405,21 +429,16 @@
         play(isRoutine,true);
       },delay);
     }
-    function selectSalon() {
-      followUp(t('去第二家','Take me to the second one'),request=>{
-        navigate(1,request);
-        alternate(2600);
-      });
-    }
     function salonDialogue(input) {
       finish(true,input,true);
       if (!after && !variant) return alternate(2400);
-      if (variant) return selectSalon();
-      followUp(t('好，帮我找找','Yes, please'),request=>{
-        state={view:'list'};
-        render(salonResults(),{request,speak:true});
-        selectSalon();
-      });
+      afterReply(()=>{
+        const reply=t('好啊','Yes, please');
+        transcribe(reply,()=>{
+          addSalon(reply);
+          alternate(3200);
+        });
+      },4500);
     }
     function play(skipInput=false,automatic=false) {
       stop(true);
@@ -499,18 +518,16 @@
         } else {
           render(t('已添加','Added ')+places()[state.count-1]+t('，请继续添加地点。','. Choose the next stop.'),{role:'status'});
         }
-      } else if(op==='show'){
-        state.view='list';
-        render(salonResults(),{speak:true});
+      } else if(op==='add-salon'){
+        addSalon();
       } else if(op==='choose') navigate(Number(button.dataset.index));
       else if(op==='dismiss'){
         ignored=isRoutine;
         tools();
         state={};
-        render(isRoutine?t('今天不再提醒。','Muted for today.'):isSalon?t('好的。','Okay.'):t('已取消，保持当前行程。','Cancelled. Staying on the current route.'),{speak:true});
+        render(isRoutine?t('今天不再提醒。','Muted for today.'):isSalon?t('好的，继续导航回家。','OK, continuing home.'):t('已取消，保持当前行程。','Cancelled. Staying on the current route.'),{speak:true});
       } else if(op==='back') {
         if (isTasks) {state={};render(t('导航已结束。','Route ended.'),{speak:true})}
-        else if(!isFood&&!isRoutine){state={view:'list'};render(t('请选择目的地。','Choose a destination.'))}
         else finish(false,'');
       }
       if (!button.isConnected) (get('.car-layer button:not([data-op=dismiss])') || get('[data-op=play]')).focus({preventScroll:true});
